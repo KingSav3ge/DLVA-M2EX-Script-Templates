@@ -60,11 +60,21 @@
 // Log: "[GRAIN]".
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[GRAIN] "
 local function log(m) { try { println(P + m) } catch (e) {} }
 local COOLDOWN = 10
 local CHANCE_FULL = 60, CHANCE_PARTIAL = 25
-local LEARN = 4                            // seasons of observation before a town can have a shortage
+local LEARN = T4(4)                        // turns of observation (a year) before a town can have a shortage
+local PLAYER_RATE = 35                     // 12-15: percent per eligible turn for the player's towns (was every time)
 local AI_RATE = 13                         // percent per eligible season for AI-owned towns
 local function I() { return ::dlvaInc }
 local function st() { return I().store("grain", { towns = {}, forced = {} }) }
@@ -194,7 +204,7 @@ local function step(q) {
         local newFamine = fam >= 2 && t.lastFam < 2
         t.lastFam = fam
         // 15: autumn stores
-        if (season == 3) {
+        if (I().covers(3)) {
             local cap = capOf(r)
             if ((goodNow || h >= 2) && t.reserve < cap) t.reserve++
             else if (poorNow && t.reserve > 0) t.reserve--
@@ -218,7 +228,10 @@ local function step(q) {
         local poor = 0
         foreach (o in t.obs) poor += o
         if (!forced && (q < t.cool || t.seen <= LEARN || !(poor >= 2 || newFamine))) continue
-        if (!forced && !I().isPlayer(I().factionById(own)) && I().roll100() >= AI_RATE) continue
+        local mine = I().isPlayer(I().factionById(own))
+        if (!forced && I().roll100() >= (mine ? PLAYER_RATE : AI_RATE)) continue
+        // 12-15: one open shortage at a time for the player
+        if (!forced && mine) { local busy = false; foreach (ok, ot in S.towns) if (ot.stage != "none" && ot.fid == own) busy = true; if (busy) continue }
         if (forced) S.forced.$rawdelete(k)
         t.stage = "asked"; t.asked = q; t.fid = own
         t.inc = "grain-" + k + "-" + q

@@ -61,6 +61,15 @@
 // Log lines start with "[BREAK]". Save state: ::persistent.dlvaBreak.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[BREAK] "
 // random numbers: Quirrel keeps rand in the "math" module; fall back to ::rand, then a small LCG
 local RNG = { f = null, s = 1180 }
@@ -73,7 +82,7 @@ local function dlvaRnd() {
 }
 local function log(m) { try { println(P + m) } catch (e) {} }
 local function S(v) { try { return v == null ? "" : v.tostring() } catch (e) { return "" } }
-local CFG = { startYear = 1180, turnsPerYear = 4, eventPicture = "points", generalAge = 35 }
+local CFG = { startYear = 1180, turnsPerYear = DLVA_TPY, eventPicture = "points", generalAge = 35 }
 
 // ---------------------------------------------------------------- data (generated)
 local NATIVE = {abenaki_communities = true, ancestral_anishinaabe_communities = true, ancestral_innu_communities = true, ancestral_pawnee_communities = true, ancestral_pueblo_communities = true, ancestral_wichita_communities = true, apachean = true, caddo_communities = true, cahokia = true, cajamarca = true, chichimeca = true, chimor = true, cholula = true, cihuatan = true, cree_communities = true, culhuacan = true, cundiboyacense_communities = true, etowah = true, iroquoian_communities = true, marajoara_chiefdoms = true, mayans = true, mayapan = true, mexica = true, mikmaq_communities = true, miskito = true, mixtec = true, moundville = true, norse_greenland = true, northern_plains_communities = true, ottawa_valley_communities = true, santarem = true, sierra_nevada_communities = true, sinu_san_jorge_chiefdoms = true, taino_chiefdoms = true, tarascans = true, timucua_communities = true, tlaxcalans = true, tututepec = true, upper_mississippi_communities = true, utes = true, wanka = true, zapotecs = true}

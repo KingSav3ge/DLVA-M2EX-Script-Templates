@@ -37,7 +37,9 @@
 // DLVA Incidents core - shared services for the donor-mechanics modules
 // (MECHANICS-FROM-DONORS.md). Loads before them (name sorts first).
 //
-//   Clock      engine year/season; winter Q1 .. autumn Q4; turn 0 = 1180-Q3.
+//   Clock      quarter years from the turn counter (12-15): turn 0 = summer 1180, each
+//              turn adds 4 / turns-per-year (2 at 2 turns a year). Seasons 0 winter,
+//              1 spring, 2 summer, 3 autumn; ::dlvaInc.covers(s) says if this turn spans s.
 //   Receipts   ::dlvaInc.once(key) is true exactly once per save.
 //   Cards      ::dlvaInc.ask(...) queues an accept/decline card. Only ONE player
 //              card is outstanding at a time (choice counters are shared), at
@@ -62,6 +64,9 @@ local P = "[INC] "
 local MOD = "YOUR_MOD_FOLDER"
 local CARD_PIC = "POINTS"                  // shared choice picture: counters POINTS_accepted / POINTS_declined
 local LAST_Q = 1699 * 4 + 3
+local START_YEAR = 1180
+local NEWS_PER_TURN = 2                  // 12-15: popups from ::dlvaInc.news each turn; the rest go to the chronicle
+local QUEUE_MAX = 3                      // 12-15: cards that may wait; older ones take their default
 local function log(m) { try { println(P + m) } catch (e) {} }
 local function S(v) { try { return v == null ? "null" : v.tostring() } catch (e) { return "?" } }
 
@@ -82,18 +87,33 @@ local function root() {
         if (!("dlvaIncVolatile" in getroottable())) ::dlvaIncVolatile <- {}
         s = ::dlvaIncVolatile
     }
-    local def = { lastQ = -1, receipts = {}, queue = [], open = {}, chronicle = [], promises = {}, seq = 0, ns = {}, lastCardQ = -1 }
+    local def = { lastQ = -1, receipts = {}, queue = [], open = {}, chronicle = [], promises = {}, seq = 0, ns = {}, lastCardQ = -1, newsQ = -1, newsN = 0 }
     foreach (k, v in def) if (!(k in s)) s[k] <- v
     return s
 }
 
 local function campaign() { try { return ::Campaign.current() } catch (e) { return null } }
-local function quarter() {
-    local c = campaign()
-    if (c == null) return -1
-    try { return c.year.tointeger() * 4 + c.season } catch (e) { return -1 }
+// 12-15: the engine's year/season pair did not run forward (at 4 turns a year the season
+// read 0, 3, 1, 2), so the clock is built on the turn counter instead.
+local function tpy() {
+    try { local t = campaign().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
 }
-local function label(q) { return q < 0 ? "-" : S(q / 4) + "-Q" + S(q % 4 + 1) }
+local function qpt() { local n = 4 / tpy(); return n < 1 ? 1 : n }
+local function turnNo() {
+    try { local n = ::game.turnNumber(); if (n != null) return n.tointeger() } catch (e) {}
+    try { return campaign().turnNumber.tointeger() } catch (e) {}
+    return -1
+}
+local function quarter() {
+    if (campaign() == null) return -1
+    local n = turnNo()
+    return n < 0 ? -1 : START_YEAR * 4 + 2 + n * qpt()
+}
+local SEASONS = ["winter", "spring", "summer", "autumn"]
+// winter is shown under the year it began in (winter 1180 = the turn after summer 1180)
+local function label(q) { return q < 0 ? "-" : (q % 4 == 0 ? S(q / 4 - 1) : S(q / 4)) + " " + SEASONS[q % 4] }
+local function covers(s) { local q = quarter(); if (q < 0) return false; return ((s - q % 4 + 4) % 4) < qpt() }
 local function isPlayer(f) { try { return f != null && (f.isPlayerControlled == 1 || f.isPlayerControlled == true) } catch (e) { return false } }
 local function factions() {
     local out = []
@@ -155,6 +175,9 @@ local function show(pic, title, body, choice, x, y, ids) {
     roll100 = roll100,
     quarter = quarter,
     label = label,
+    tpy = tpy,
+    qpt = qpt,
+    covers = covers,
     isPlayer = isPlayer,
     factions = factions,
     factionById = factionById,
@@ -200,9 +223,15 @@ local function show(pic, title, body, choice, x, y, ids) {
         if (regionId >= 0) {
             local r = region(regionId)
             try { x = r.settlementX; y = r.settlementY } catch (e) {}
-            if (!reach) { try { reach = p.isNeighbourRegion(regionId) } catch (e) {} }   // known contact: a region on the player's border
         }
-        if (reach) show(pic, title, text, false, x, y, [p.id])
+        // 12-15: a neighbour's own news stays in the chronicle (it was most of the popups),
+        // and no more than NEWS_PER_TURN notices show in one turn.
+        if (!reach) return
+        local rt = root(), q = quarter()
+        if (rt.newsQ != q) { rt.newsQ = q; rt.newsN = 0 }
+        if (rt.newsN >= NEWS_PER_TURN) return
+        rt.newsN = rt.newsN + 1
+        show(pic, title, text, false, x, y, [p.id])
     },
     // Mechanic 10. Returns the promise id.
     function promise(kind, debtor, creditor, dueQ, terms) {
@@ -272,6 +301,12 @@ local function pumpCards(newQuarter) {
         local c = r.queue.remove(0)
         local h = c.type in ::dlvaInc.handlers ? ::dlvaInc.handlers[c.type] : null
         if (h != null) try { h.decline(c.data) } catch (e) { log(c.type + " expiry failed: " + e) }
+    }
+    // 12-15: no more than QUEUE_MAX cards wait; the oldest take their default.
+    while (r.queue.len() > QUEUE_MAX) {
+        local c = r.queue.remove(0)
+        local h = c.type in ::dlvaInc.handlers ? ::dlvaInc.handlers[c.type] : null
+        if (h != null) try { h.decline(c.data) } catch (e) { log(c.type + " overflow failed: " + e) }
     }
     if (r.queue.len() == 0) return
     local c = r.queue.remove(0)

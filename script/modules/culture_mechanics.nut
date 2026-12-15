@@ -75,6 +75,15 @@
 // Save state: ::persistent.dlvaCultures.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[CULTURE] "
 // random numbers: Quirrel keeps rand in the "math" module; fall back to ::rand, then a small LCG
 local RNG = { f = null, s = 1180 }
@@ -106,7 +115,7 @@ local CFG = {
     subjectTribute = 70, newFireJoy = 70,
     confederacyChance = 25, confederacyRange = 150,
     huntGrowth = 5, huntMaxPop = 4000,
-    startYear = 1180, turnsPerYear = 4,
+    startYear = 1180, turnsPerYear = DLVA_TPY,
 }
 // unit types each faction actually owns in export_descr_unit (built by tools/culture_units; a unit outside
 // its ownership has no battle models for the faction). Factions missing here cannot buy or receive them.
@@ -153,7 +162,10 @@ local function turn() {
     return 0
 }
 local function year() { return CFG.startYear + turn() / CFG.turnsPerYear }
-local function season() { return turn() % CFG.turnsPerYear }   // 0 spring 1 summer 2 autumn 3 winter
+// 12-15: quarter of the campaign year this turn starts in (0 = the year's first turn, summer);
+// inSeason(n) is true on the turn that spans quarter n, so yearly steps keep firing at 2 turns a year.
+local function season() { return (turn() % CFG.turnsPerYear) * 4 / CFG.turnsPerYear }
+local function inSeason(n) { local w = 4 / CFG.turnsPerYear; if (w < 1) w = 1; local s = season(); return n >= s && n < s + w }
 local function factions() {
     local out = []
     try { local n = ::game.factionCount(); for (local i = 0; i < n; i++) { local f = ::game.faction(i); if (f != null) out.append(f) } } catch (e) {}
@@ -264,7 +276,7 @@ local function news(f, text) {
 local function cool(key, turns) {
     local s = store(), t = turn()
     if ((key in s.cool) && s.cool[key] > t) return false
-    s.cool[key] <- t + turns; return true
+    s.cool[key] <- t + T4(turns); return true
 }
 local function coolLeft(key) { local s = store(); return (key in s.cool) ? s.cool[key] - turn() : 0 }
 local function pend(f, kind, data) {
@@ -307,7 +319,7 @@ local function tickSouthern(f) {
         if (p != null) ports++
         if ((fname(f) + ":" + st.name) in s.charters) chartered++
     }
-    if (season() == 0) {
+    if (inSeason(0)) {
         local gain = ports * CFG.portFleet + chartered * CFG.charterIncome
         if (gain > 0) { addMoney(f, gain); if (isPlayer(f)) news(f, "Merchant fleets and chartered communes bring in " + gain + " florins.") }
     }
@@ -336,7 +348,7 @@ local function tickEastern(f, newRuler) {
         if (isPlayer(f)) { pend(f, "boyars", { price = boyarPrice(f), text = "The boyars expect " + boyarPrice(f) + " florins from the new ruler." }); news(f, "The boyars wait on the new ruler. Answer on the Culture page.") }
         else dlva_cultures_boyars(f, money(f) > boyarPrice(f) * 2)
     }
-    if (season() == 1) foreach (st in settlements(f)) { local lvl = 9; try { lvl = st.level } catch (e) {} if (lvl <= 1) grow(st, CFG.frontierGrowth, CFG.frontierMaxPop) }
+    if (inSeason(1)) foreach (st in settlements(f)) { local lvl = 9; try { lvl = st.level } catch (e) {} if (lvl <= 1) grow(st, CFG.frontierGrowth, CFG.frontierMaxPop) }
 }
 
 // ---------------------------------------------------------------- greek: court, gold diplomacy
@@ -380,7 +392,7 @@ local function tickMiddleEastern(f) {
         s.mamluks[n] <- m / 2
         news(f, "The mamluks of " + fname(f) + " rise in the capital and must be bought back.")
     }
-    if (season() == 0) {
+    if (inSeason(0)) {
         local g = 0
         foreach (st in settlements(f)) {
             local gov = null; try { gov = st.governor } catch (e) {}
@@ -393,7 +405,7 @@ local function tickMiddleEastern(f) {
 
 // ---------------------------------------------------------------- north_african / african: Sahara, ribats, Hajj, griots
 local function tickSahara(byCulture) {
-    if (season() != 2) return
+    if (!inSeason(2)) return
     local north = ("north_african" in byCulture) ? byCulture.north_african : [], south = ("african" in byCulture) ? byCulture.african : []
     local count = {}
     foreach (a in north) foreach (b in south) {
@@ -437,7 +449,7 @@ local function tickWestAfrican(f, newRuler) {
 
 // ---------------------------------------------------------------- east_african: monsoon, Solomonic claim
 local function tickEastAfrican(f) {
-    if (season() == 0 || season() == 2) {
+    if (inSeason(0) || inSeason(2)) {
         local ports = 0
         foreach (st in settlements(f)) { local p = null; try { p = st.port } catch (e) {} if (p != null) ports++ }
         if (ports > 0) { addMoney(f, ports * CFG.monsoon); if (isPlayer(f)) news(f, "The monsoon fills your harbours: " + (ports * CFG.monsoon) + " florins.") }
@@ -454,7 +466,7 @@ function dlva_cultures_tribute(payer, khan, pay) {
     return true
 }
 local function tickSteppe(f) {
-    if (season() == 3) foreach (st in settlements(f)) grow(st, CFG.pastureGrowth, null)
+    if (inSeason(3)) foreach (st in settlements(f)) grow(st, CFG.pastureGrowth, null)
     if (!cool("tribute_" + fname(f), CFG.tributeEvery) || turn() == 0) return
     local c = xyOf(capital(f)), mine = settlements(f).len(), near = []
     foreach (o in factions()) {
@@ -471,12 +483,12 @@ local function tickSteppe(f) {
 
 // ---------------------------------------------------------------- mesoamerican: tribute empire, New Fire
 local function tickMeso(f) {
-    if (season() == 0) {
+    if (inSeason(0)) {
         local cap = capital(f), n = 0
         foreach (st in settlements(f)) if (cap == null || st.name != cap.name) n++
         if (n > 0) { addMoney(f, n * CFG.subjectTribute); if (isPlayer(f)) news(f, n + " subject towns send tribute: " + (n * CFG.subjectTribute) + " florins.") }
     }
-    if (season() != 0) return
+    if (!inSeason(0)) return
     local y = year()
     foreach (fy in NEW_FIRE) if (fy == y && cool("newfire_" + fname(f) + "_" + y, 8)) {
         if (chance(CFG.newFireJoy)) { foreach (st in settlements(f)) { try { st.turmoil = 0 } catch (e) {} grow(st, 5, null) } news(f, "The New Fire catches on the Hill of the Star. The world will last another 52 years: " + fname(f) + " rejoices.") }
@@ -486,7 +498,7 @@ local function tickMeso(f) {
 
 // ---------------------------------------------------------------- nativeindian: confederacies, hunts
 local function tickNative(f, byCulture) {
-    if (season() == 2) foreach (st in settlements(f)) grow(st, CFG.huntGrowth, CFG.huntMaxPop)
+    if (inSeason(2)) foreach (st in settlements(f)) grow(st, CFG.huntGrowth, CFG.huntMaxPop)
     local s = store(), kin = byCulture.nativeindian, c = xyOf(capital(f))
     foreach (o in factions()) {
         if (!alive(o) || fname(o) == "slave" || !atWar(f, o)) continue

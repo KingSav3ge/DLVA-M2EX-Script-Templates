@@ -56,13 +56,22 @@
 // Log lines start with "[ORDERS]". Save state: ::persistent.dlvaOrders.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[ORDERS] "
 local function log(m) { try { println(P + m) } catch (e) {} }
 local function S(v) { try { return v == null ? "" : v.tostring() } catch (e) { return "" } }
 
 // ---------------------------------------------------------------- settings
 local START_YEAR = 1180
-local TURNS_PER_YEAR = 4                      // descr_strat timescale 0.25
+local TURNS_PER_YEAR = DLVA_TPY               // from the descr_strat timescale
 local ACRE = ["Acre_Province"]
 local LIVONIA = ["Region_269_province", "Region_316_province", "Tartu_Province"]   // Koknese, Tervete, Tartu
 local PRUSSIA = ["Gepidae_Kome_Province"]                                            // Tvangste
@@ -96,7 +105,7 @@ local function turnNow() {
     try { return ::Campaign.current().turnNumber } catch (e) {}
     return 0
 }
-local function yearNow() { return START_YEAR + ((turnNow() + 2) / TURNS_PER_YEAR) }
+local function yearNow() { return START_YEAR + ((turnNow() + TURNS_PER_YEAR / 2) / TURNS_PER_YEAR) }
 local function factions() {
     local out = []
     try {

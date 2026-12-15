@@ -245,6 +245,7 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **15 December 2026**
 
+- **15 Dec 2026, any turns per year:** the event engine's clock (`01_event_engine`) was year*4 + engine season, which did not run forward (at 4 turns a year M2EX's season read 0, 3, 1, 2). It now counts quarter years from the turn counter and exposes `tpy()`, `qpt()` and `covers(season)`. Fourteen modules that held turn counts written for 4 turns a year now read the descr_strat timescale through a small `T4(n)` prelude, so cooldowns, wars, elections and tech dates keep their length in years at 2 turns a year. Seasonal steps use `covers()`/`inSeason()`. `dated_disasters` compounds its band chances when one turn spans several quarters. Popup control: a neighbour's own news stays in the chronicle, at most 2 news popups a turn (`NEWS_PER_TURN`), at most 3 cards waiting (`QUEUE_MAX`); `grain_and_famine` gives player towns a 35% roll and one open shortage at a time.
 - `ai_rebel_push.nut`: order caps, garrison and leader/heir/crusade skips, 1.5x/1.2x strength ratios and a 4-turn rest (not yet seen in game).
 - **15 Dec 2026, realm bill timescale:** `realm_economy_bb_systems` charged BB's per-turn bill (settlement, field and defence costs) at full rate on a 4-turn year,
   so the player paid twice what BB intended and the finance screen never showed it. New `CFG.billScale` (100 on a 2-turn year, 50 on 4) scales the bill

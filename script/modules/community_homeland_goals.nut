@@ -244,7 +244,10 @@ local function updateFaction(faction) {
     }
 
     local annual = profile.annual
-    if (record.lastYear < year && campaign.season == annual.season &&
+    // 12-15: the turn that spans the profile's season (the engine's season number did not run forward)
+    local inSeason = false
+    try { inSeason = ::dlvaInc.covers(annual.season) } catch (e) { inSeason = campaign.season == annual.season }
+    if (record.lastYear < year && inSeason &&
         qualifies(annual, campaign, faction, home) && credit(faction, annual.reward)) {
         record.lastYear = year
         if (player) notice(annual, "Seasonal return.")

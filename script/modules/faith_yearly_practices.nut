@@ -79,6 +79,15 @@
 // Log lines start with "[FAITHWAYS]". Save state: ::persistent.dlvaFaithWays.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[FAITHWAYS] "
 local RNG = { f = null, s = 1213 }
 try { RNG.f = require("math").rand } catch (e) {}
@@ -93,16 +102,16 @@ local function joinA(a) { local o = ""; foreach (i, v in a) o += (i > 0 ? ", " :
 local function S(v) { try { return v == null ? "" : v.tostring() } catch (e) { return "" } }
 
 local CFG = {
-    startYear = 1180, turnsPerYear = 4,
+    startYear = 1180, turnsPerYear = DLVA_TPY,
     pilgrimCost = 6000, pilgrimFavour = 2,
-    monasteryCost = 3000, endowTurns = 80, endowGrowth = 2,
+    monasteryCost = 3000, endowTurns = T4(80), endowGrowth = 2,
     timkatPerTown = 40,
     physicianIncome = 150, physicianMax = 5, physicianRange = 170,
     waqfCost = 4000,
     dawaCost = 2500, dawaTowns = 2, dawaTurmoil = 3, dawaCooldown = 12,
     kitmanIncome = 60,
     tirthaIncome = 60, meritPerTown = 40,
-    loan = 10000, loanRepay = 12500, loanTurns = 20, radhanite = 90,
+    loan = 10000, loanRepay = 12500, loanTurns = T4(20), radhanite = 90,
     shamanCost = 1000, skyGood = 60,
     groveGrowth = 3, groveMaxLevel = 2, perkunasCost = 2000, perkunasGenerals = 4,
     oracleCost = 1500, oracleCooldown = 8,
@@ -159,7 +168,10 @@ local function turn() {
     try { return ::Campaign.current().turnNumber } catch (e) {}
     return 0
 }
-local function season() { return turn() % CFG.turnsPerYear }   // 0 spring 1 summer 2 autumn 3 winter
+// 12-15: quarter of the campaign year this turn starts in (0 = the year's first turn, summer);
+// inSeason(n) is true on the turn that spans quarter n, so yearly steps keep firing at 2 turns a year.
+local function season() { return (turn() % CFG.turnsPerYear) * 4 / CFG.turnsPerYear }
+local function inSeason(n) { local w = 4 / CFG.turnsPerYear; if (w < 1) w = 1; local s = season(); return n >= s && n < s + w }
 local function factions() {
     local out = []
     try { local n = ::game.factionCount(); for (local i = 0; i < n; i++) { local f = ::game.faction(i); if (f != null) out.append(f) } } catch (e) {}
@@ -261,7 +273,7 @@ local function news(f, text) {
 local function cool(key, turns) {
     local s = store(), t = turn()
     if ((key in s.cool) && s.cool[key] > t) return false
-    s.cool[key] <- t + turns; return true
+    s.cool[key] <- t + T4(turns); return true
 }
 local function coolLeft(key) { local s = store(); return (key in s.cool) ? s.cool[key] - turn() : 0 }
 // favour with the faith's leader lives in faith_leaders_and_holy_wars (0..10)
@@ -368,7 +380,7 @@ function dlva_faithways_vision(f) {
 function dlva_faithways_shelter(f) {
     local s = store()
     if (money(f) < CFG.shelterCost || ((fname(f) in s.shelter) && s.shelter[fname(f)] > turn())) return false
-    addMoney(f, -CFG.shelterCost); s.shelter[fname(f)] <- turn() + 4
+    addMoney(f, -CFG.shelterCost); s.shelter[fname(f)] <- turn() + T4(4)
     news(f, "The Perfecti are hidden in castles and farmhouses. The persecutors find no one this year.")
     return true
 }
@@ -458,7 +470,7 @@ local function tickEndowments() {
     foreach (key, e in s.endow) {
         if (e.until <= t) continue
         keep[key] <- e
-        if (season() != 0) continue
+        if (!inSeason(0)) continue
         local cut = key.indexof(":"); if (cut == null) continue
         local f = factionByName(key.slice(0, cut)), sn = key.slice(cut + 1); if (f == null) continue
         foreach (st in settlements(f)) if (st.name == sn) { addTurmoil(st, -1); if (e.kind == "monastery") grow(st, CFG.endowGrowth) }
@@ -484,7 +496,7 @@ local function onTurn() {
         local all = []
         foreach (f in factions()) if (alive(f) && fname(f) != "slave") all.append(f)
         // seasonal blessings lapse each spring before the new year's rites
-        if (season() == 0) foreach (f in all) foreach (r in records(f)) foreach (tr in SEASON_TRAITS) if (traitLevel(r, tr) > 0) setTrait(r, tr, 0)
+        if (inSeason(0)) foreach (f in all) foreach (r in records(f)) foreach (tr in SEASON_TRAITS) if (traitLevel(r, tr) > 0) setTrait(r, tr, 0)
         foreach (f in all) {
             local n = fname(f), r = recName(leaderRec(f)), newRuler = (n in s.rulers) && r != null && s.rulers[n] != r
             if (r != null) s.rulers[n] <- r

@@ -81,6 +81,15 @@
 // Log lines start with "[FAITHS]". Save state: ::persistent.dlvaFaiths.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[FAITHS] "
 // random numbers: Quirrel keeps rand in the "math" module; fall back to ::rand, then a small LCG
 local RNG = { f = null, s = 1180 }
@@ -99,8 +108,8 @@ local ui = { targets = null, targetsFaith = null, targetsTurn = -1, proj = null,
 
 // ---------------------------------------------------------------- settings
 local CFG = {
-    holyWarTurns = 24,          // 6 years at 4 turns a year
-    cooldownTurns = 16,         // per faith, after a holy war ends
+    holyWarTurns = T4(24),      // 6 years
+    cooldownTurns = T4(16),     // 4 years, per faith, after a holy war ends
     aiDeclareChance = 0.03,     // per turn, AI faith leader with a valid target (12-09: was 0.08)
     maxWars = 2,                // scripted holy wars running at once, all faiths together
     joinRange = 220,            // tiles from a joiner's capital to the target
@@ -111,11 +120,11 @@ local CFG = {
     victoryMoney = 5000,
     donateCost = 2000,          // florins per favour point (player button)
     startFavour = 5,
-    electionTurns = 40,         // 10 years between regular elections
-    flowerWarTurns = 8,         // 2 years
+    electionTurns = T4(40),     // 10 years between regular elections
+    flowerWarTurns = T4(8),     // 2 years
     nearbyTargets = 8,          // mandate / flower war target list
     nearbyRange = 160,          // tiles from the leader's seat
-    tributeEvery = 8,           // protector tribute interval
+    tributeEvery = T4(8),       // protector tribute interval (2 years)
     tribute = 400,
 }
 

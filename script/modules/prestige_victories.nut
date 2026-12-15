@@ -59,6 +59,15 @@
 // Log lines start with "[VICTORY]". Save state: ::persistent.dlvaVictories.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[VICTORY] "
 local function log(m) { try { println(P + m) } catch (e) {} }
 local function S(v) { try { return v == null ? "" : v.tostring() } catch (e) { return "" } }
@@ -66,8 +75,8 @@ local ui = { canvas = 0, open = false, tab = 0, font = null, title = null, toast
 
 // ---------------------------------------------------------------- settings
 local CFG = {
-    holyTurns = 8,
-    faithTurns = 40,            // 10 years at 4 turns a year
+    holyTurns = T4(8),          // 2 years
+    faithTurns = T4(40),        // 10 years
     enduranceTurn = 480,        // 1300 summer from 1180 summer at 4 turns a year
     eventPicture = "points",    // eventpics token for the popup
     reward = { hegemony = 5000, holy = 3000, faith = 4000, trade = 5000, crown = 8000, endurance = 2000 },

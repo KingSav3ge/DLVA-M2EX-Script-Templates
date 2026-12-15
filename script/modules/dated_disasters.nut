@@ -118,12 +118,9 @@ local function note(text) {
 // ---------------------------------------------------------------- game access
 local function active() { try { return ::game.modName() == MOD } catch (e) { return true } }
 local function campaign() { try { return ::Campaign.current() } catch (e) { return null } }
-local function quarterNow() {
-    local c = campaign()
-    if (c == null) return -1
-    try { return c.year.tointeger() * 4 + c.season } catch (e) { return -1 }
-}
-local function qLabel(q) { return q < 0 ? "-" : S(q / 4) + "-Q" + S(q % 4 + 1) }
+// 12-15: the shared turn-counter clock of dlva_01_incidents (the engine's season did not run forward)
+local function quarterNow() { try { return ::dlvaInc.quarter() } catch (e) { return -1 } }
+local function qLabel(q) { try { return ::dlvaInc.label(q) } catch (e) {} return q < 0 ? "-" : S(q / 4) + "-Q" + S(q % 4 + 1) }
 local function isPlayer(f) { try { return f.isPlayerControlled == 1 || f.isPlayerControlled == true } catch (e) { return false } }
 local function counter(name) { try { local v = ::game.eventCounter(name); return v == null ? 0 : v } catch (e) { return 0 } }
 local REGIONS = { map = null }
@@ -162,9 +159,15 @@ local function receipt(key) {
 local function chanceFor(sh, q) {
     local peak = sh.year * 4 + sh.season
     local d = peak - q                     // quarters before the historical quarter
-    if (d == 0) return PEAK
+    local step = 1
+    try { step = ::dlvaInc.qpt() } catch (e) {}
+    if (d <= 0 && d > -step) return PEAK   // the turn that spans the historical quarter
     if (d < 0 || d > 20) return -1         // outside the window
-    return BANDS[(20 - d) / 4 < 5 ? (20 - d) / 4 : 4]
+    local p = BANDS[(20 - d) / 4 < 5 ? (20 - d) / 4 : 4]
+    // 12-15: one roll now stands for `step` quarters; keep the chance over the window the same
+    local miss = 1.0
+    for (local i = 0; i < step; i++) miss = miss * (100 - p) / 100.0
+    return (100.0 - miss * 100.0 + 0.5).tointeger()
 }
 
 local function strike(sh, q) {

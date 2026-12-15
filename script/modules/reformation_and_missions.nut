@@ -56,20 +56,29 @@
 // Region lists are generated from regional-cultures-1180.csv by build_missions_stage.py.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[MISSIONS] "
 local function log(m) { try { println(P + m) } catch (e) {} }
 local function S(v) { try { return v == null ? "" : v.tostring() } catch (e) { return "" } }
 
 local START_YEAR = 1180
-local TURNS_PER_YEAR = 4
+local TURNS_PER_YEAR = DLVA_TPY
 local REFORM_YEAR = 1515
-local REFORM_TURNS = 160          // 40 years of spread
-local REFORM_STEP = 0.02          // Protestant share added per turn
+local REFORM_TURNS = T4(160)      // 40 years of spread
+local REFORM_STEP = 0.08 / DLVA_TPY // Protestant share added per turn (0.08 a year)
 local REFORM_CAP = 0.65
 local REFORM_CAP_PROTESTANT_OWNER = 0.9
 local CONVERT_AT = 0.5            // faction adopts Protestantism past this average share
-local MISSION_TURNS = 10
-local MISSION_STEP = 0.015
+local MISSION_TURNS = T4(10)
+local MISSION_STEP = 0.06 / DLVA_TPY   // 0.06 a year
 local MISSION_CAP = 0.7
 local SYNCRETIC_AT = 0.3
 local PRESS = "tech_movable_type_press"
@@ -98,7 +107,7 @@ local function turnNow() {
     try { return ::Campaign.current().turnNumber } catch (e) {}
     return 0
 }
-local function yearNow() { return START_YEAR + ((turnNow() + 2) / TURNS_PER_YEAR) }
+local function yearNow() { return START_YEAR + ((turnNow() + TURNS_PER_YEAR / 2) / TURNS_PER_YEAR) }
 local function factions() {
     local out = []
     try {

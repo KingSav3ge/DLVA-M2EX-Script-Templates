@@ -76,6 +76,15 @@
 // Log lines start with "[TECH]". Save state: ::persistent.dlvaTech.
 // ============================================================================
 
+// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
+// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
+// descr_strat timescale; 2 when it cannot be read).
+local function dlvaTpy() {
+    try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
+    return 2
+}
+local DLVA_TPY = dlvaTpy()
+local function T4(n) { local v = (n * DLVA_TPY + 2) / 4; return v < 1 ? 1 : v }
 local P = "[TECH] "
 // random numbers: Quirrel keeps rand in the "math" module; fall back to ::rand, then a small LCG
 local RNG = { f = null, s = 1180 }
@@ -92,11 +101,11 @@ local ui = { canvas = 0, open = false, font = null, title = null, toast = null, 
 
 // ---------------------------------------------------------------- settings
 local CFG = {
-    startYear = 1180, turnsPerYear = 4,
+    startYear = 1180, turnsPerYear = DLVA_TPY,
     ocean = true, oceanLoss = 0.5, norseLoss = 0.1,
     contact = true, contactRadius = 60,          // tiles
-    epidemic = true, epiTurns = 12, epiSpread = 0.3, epiGarrisonLoss = 0.25,
-    colonial = true, colonialCooldown = 20, colonialMoney = 8000,
+    epidemic = true, epiTurns = T4(12), epiSpread = 0.3, epiGarrisonLoss = 0.25,
+    colonial = true, colonialCooldown = T4(20), colonialMoney = 8000,
     colonialFactions = ["castile", "portugal", "aragon", "leon", "navarre", "england", "france", "venice", "genoa", "almohads", "ottomans", "rum", "sicily"],
     eventPicture = "points",
 }
@@ -450,7 +459,7 @@ local function chance(fn, t, explain = null) {
     if (e == null || yearNow() < t.year) return 0.0
     if (t.contact > 0) {
         local c = store().contact
-        if (!(fn in c) || turnNo() - c[fn] < t.contact) return 0.0
+        if (!(fn in c) || turnNo() - c[fn] < T4(t.contact)) return 0.0
     }
     if (!hasGate(fn, t)) return 0.0
     local p = e == "full" ? t.baseP : 0.0
@@ -460,7 +469,7 @@ local function chance(fn, t, explain = null) {
     if (nHas) p += PACE.spread * t.neigh
     if (wHas) p += PACE.spread * t.war
     if (t.port > 0 && hasPort(fn)) p += PACE.spread * t.port
-    return p
+    return p * 4.0 / CFG.turnsPerYear     // 12-15: chances were set per quarter year; keep the pace per year
 }
 local function roll(p) { if (p <= 0) return false; return (dlvaRnd() % 10000) < (p * 10000).tointeger() }   // RAND_MAX may be 32767
 
