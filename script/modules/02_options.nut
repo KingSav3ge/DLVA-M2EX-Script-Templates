@@ -38,7 +38,8 @@ local OPTIONS = [
     ["rulers", "News of new rulers", "A notice when a neighbour or an ally has a new ruler."],
     ["refill", "Armies refill in their own land", "Once a season, field armies at home regain a few men at the normal price. This holds for every realm."],
     ["honours", "Veteran regiments earn names", "A regiment of yours with six chevrons and no name is named after the region it stands in."],
-    ["last_stands", "Last stands", "An AI realm that has lost most of its land raises its remaining men once."]
+    ["last_stands", "Last stands", "An AI realm that has lost most of its land raises its remaining men once."],
+    ["crown_offers", "Offers of a new crown", "When a realm returns, forms or rises, you are asked whether to rule it instead."]
 ]
 local function I() { return ::dlvaInc }
 local function log(m) { try { println("[OPTIONS] " + m) } catch (e) {} }
@@ -56,12 +57,12 @@ local function draw(a) {
     y += 38
     foreach (o in OPTIONS) {
         local on = ::dlvaOptionOn(o[0]), id = o[0]
-        k.card(a.x, y, a.w, 60)
+        k.card(a.x, y, a.w, 54)
         k.text(o[1], a.x + 16, y + 7, 17, on ? k.C.gold : k.C.muted)
-        k.label(o[2], a.x + 16, y + 31, a.w - 160, 24, 14, k.C.body, -1)
-        if (k.button(on ? "On" : "Off", a.x + a.w - 126, y + 13, 110, 34, true, on ? "Press to switch it off" : "Press to switch it on", on, "opt" + id))
+        k.label(o[2], a.x + 16, y + 29, a.w - 160, 22, 14, k.C.body, -1)
+        if (k.button(on ? "On" : "Off", a.x + a.w - 126, y + 10, 110, 34, true, on ? "Press to switch it off" : "Press to switch it on", on, "opt" + id))
             k.pending.append(function() { flip(id) })
-        y += 66
+        y += 58
     }
 }
 try {
