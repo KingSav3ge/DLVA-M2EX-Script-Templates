@@ -421,6 +421,49 @@ local function tallyElection(faith) {
     out.sort(@(a, b) b.votes <=> a.votes)
     return out
 }
+// ---------------------------------------------------------------- schisms (12-15, own code after an idea from Bellum Crucis)
+// Antipope: in some years after 1190 a large Catholic realm at war with the Pope's protector, and out of favour,
+// raises a rival pope. Disputed election: in a council faith, a runner-up within a fifth of the winner's votes
+// and at war with the winner refuses the result. While a schism lasts its backer loses 1 favour a year and keeps
+// 300 florins a year of church revenue. It ends when the backer falls or changes faith, makes peace with the
+// office holder, takes the office, the council meets again, or after 6 years.
+local SCHISM = { antipopeFrom = 1190, chance = 12, yearsLong = 6, yearsBetween = 10, income = 300 }
+local function yearNow() {
+    try { local y = ::Campaign.current().year; if (y != null && y > 1000) return y.tointeger() } catch (e) {}
+    return 1180 + dlva_faiths_turn() / DLVA_TPY
+}
+local function schisms() {
+    local s = store()
+    if (!("schism" in s)) s.schism <- {}
+    if (!("schismAt" in s)) s.schismAt <- {}
+    return s.schism
+}
+local function startSchism(faith, backer, kind, text) {
+    local sc = schisms(), t = dlva_faiths_turn()
+    sc[faith] <- { backer = fname(backer), kind = kind, since = t, end = t + SCHISM.yearsLong * DLVA_TPY, paidYear = yearNow() }
+    addFavour(backer, -2)
+    news(text)
+}
+local function endSchism(faith, why) {
+    local sc = schisms()
+    if (!(faith in sc)) return
+    sc.rawdelete(faith)
+    store().schismAt[faith] <- dlva_faiths_turn()
+    news("The schism in the " + FAITH_NAME[faith] + " ends: " + why)
+}
+local function disputeElection(faith, tally, winner) {
+    local sc = schisms(), t = dlva_faiths_turn()
+    if (faith in sc) endSchism(faith, "the " + councilName(faith) + " has met again.")
+    if (t == 0 || tally.len() < 2) return
+    local last = (faith in store().schismAt) ? store().schismAt[faith] : -9999
+    if (t - last < SCHISM.yearsBetween * DLVA_TPY) return
+    local wv = 0, run = null
+    foreach (r in tally) { if (r.name == winner) wv = r.votes; else if (run == null) run = r }
+    if (run == null || run.votes <= 0 || run.votes * 5 < wv * 4) return
+    local a = factionByName(run.name), b = factionByName(winner)
+    if (a == null || b == null || !atWar(a, b)) return
+    startSchism(faith, a, "rival", run.name + " refuses the vote of the " + councilName(faith) + " and names its own " + FAITHS[faith].title + ".")
+}
 local function holdElection(faith, reason) {
     local s = store(), d = FAITHS[faith], c = councilState(faith), t = dlva_faiths_turn()
     local tally = tallyElection(faith)
@@ -438,6 +481,7 @@ local function holdElection(faith, reason) {
         }
     }
     s.leaders[faith] <- { faction = winner, seat = firstSeatOf(winner, faith) }
+    try { disputeElection(faith, tally, winner) } catch (e) { log("schism check failed: " + e) }
     local f = factionByName(winner); if (f != null) addFavour(f, 2)
     local me = playerFaction()
     if (me != null && faithOf(me) == faith && fname(me) != winner && (faith in s.backing) && s.backing[faith] == winner) addFavour(me, 1)
@@ -656,6 +700,77 @@ local function aiDeclare(faith) {
 }
 
 // ---------------------------------------------------------------- turn
+local function tickSchisms() {
+    local sc = schisms(), s = store(), t = dlva_faiths_turn(), y = yearNow()
+    foreach (faith, x in clone sc) {
+        local b = factionByName(x.backer), l = leaderOf(faith), title = FAITHS[faith].title
+        if (b == null || !alive(b) || faithOf(b) != faith) { endSchism(faith, x.backer + " can no longer keep its claimant."); continue }
+        if (l != null && fname(l) == x.backer) { endSchism(faith, x.backer + " now holds the office of " + title + " itself."); continue }
+        if (l != null && !atWar(b, l)) { addFavour(b, 1); endSchism(faith, x.backer + " makes its peace with the " + title + "."); continue }
+        if (t >= x.end) { endSchism(faith, "the rival " + title + " backed by " + x.backer + " dies, and no successor is named."); continue }
+        if (y > x.paidYear) { x.paidYear = y; addFavour(b, -1); addMoney(b, SCHISM.income) }
+    }
+    if (("catholic" in sc) || y < SCHISM.antipopeFrom || t % DLVA_TPY != 0) return
+    local last = ("catholic" in s.schismAt) ? s.schismAt.catholic : -9999
+    if (t - last < SCHISM.yearsBetween * DLVA_TPY || dlvaRnd() % 100 >= SCHISM.chance) return
+    local pope = leaderOf("catholic"), pick = null, best = 0
+    if (pope == null) return
+    foreach (f in faithFactions("catholic")) {
+        if (fname(f) == fname(pope) || favour(f) > 3 || !atWar(f, pope)) continue
+        local n = 0
+        try { n = f.settlementCount } catch (e) {}
+        if (n >= 4 && n > best) { best = n; pick = f }
+    }
+    if (pick != null) startSchism("catholic", pick, "antipope", fname(pick) + ", at war with the Pope's protector, raises an antipope. Catholic Christendom is divided.")
+}
+
+// ---------------------------------------------------------------- shared view for other modules (12-15)
+// ::dlvaFaithsApi lets another script read the faiths without copying their lists:
+//   holyCities(faith = null)  region keys a faith holds holy (a copy), or a table of every faith
+//   faithsOf(region)          the faiths that hold a region holy
+//   leaderOf(faith)           faction name of the faith's leader, or null
+//   titleOf(faith), nameOf(faith), schismOf(faith)  (schism: { backer, kind, since } or null)
+//   onHolyCity(fn)            fn(region, faith, oldOwner, newOwner) when a holy city changes hands;
+//                             owners are faction names, "" for none. Checked once a turn.
+local HOLY_FN = []
+local function inArr(a, v) { foreach (x in a) if (x == v) return true; return false }
+local function watchHoly() {
+    local s = store()
+    if (!("holyOwners" in s)) s.holyOwners <- {}
+    local h = s.holyOwners, seen = {}
+    foreach (faith, d in FAITHS) foreach (r in d.holy) {
+        if (r in seen) continue
+        seen[r] <- true
+        local o = regionOwner(r), n = o == null ? "" : S(fname(o))
+        if (!(r in h)) { h[r] <- n; continue }
+        if (h[r] == n) continue
+        local was = h[r]
+        h[r] = n
+        log("holy city " + r + ": " + (was == "" ? "-" : was) + " to " + (n == "" ? "-" : n))
+        foreach (f2, d2 in FAITHS) if (inArr(d2.holy, r))
+            foreach (fn in HOLY_FN) { try { fn(r, f2, was, n) } catch (e) { log("holy city listener failed: " + e) } }
+    }
+}
+::dlvaFaithsApi <- {
+    version = 1
+    holyCities = function(faith = null) {
+        if (faith != null) return (faith in FAITHS) ? clone FAITHS[faith].holy : []
+        local o = {}
+        foreach (f, d in FAITHS) o[f] <- clone d.holy
+        return o
+    }
+    faithsOf = function(region) {
+        local o = []
+        foreach (f, d in FAITHS) if (inArr(d.holy, region)) o.append(f)
+        return o
+    }
+    leaderOf = function(faith) { local s = store(); return ((faith in s.leaders) && s.leaders[faith].faction != null) ? s.leaders[faith].faction : null }
+    titleOf = function(faith) { return (faith in FAITHS) ? FAITHS[faith].title : null }
+    nameOf = function(faith) { return (faith in FAITH_NAME) ? FAITH_NAME[faith] : faith }
+    schismOf = function(faith) { local sc = schisms(); return (faith in sc) ? { backer = sc[faith].backer, kind = sc[faith].kind, since = sc[faith].since } : null }
+    onHolyCity = function(fn) { HOLY_FN.append(fn) }
+}
+
 local function onTurn() {
     local s = store(), t = dlva_faiths_turn()
     if (s.lastTurn == t) return
@@ -663,6 +778,8 @@ local function onTurn() {
     cache.region = null
     try {
         resolveLeaders()
+        try { tickSchisms() } catch (e) { log("schisms failed: " + e) }
+        try { watchHoly() } catch (e) { log("holy city watch failed: " + e) }
         foreach (faith in FAITH_ORDER) { if (faith in FAITHS) { tickWar(faith); aiDeclare(faith) } }
         applyTitleAndFavourTraits()
         local parts = [], wars = []
@@ -928,6 +1045,8 @@ local function drawCouncilTab(a, me) {
     k.para(ev.priests > 0 ? ev.priests + " priests casting " + ev.votes + " votes. Piety counts; priests at a seat or holy city vote twice."
         : "You have no priests to vote. Your holdings and favour count for " + ev.votes + " votes. Train priests to weigh more.", x + 20, yy, 280, 70, 13, k.C.muted)
     yy += 74
+    local sch = schisms()
+    if (faith in sch) { k.para("Schism: " + sch[faith].backer + " backs a rival " + d.title + " (since turn " + sch[faith].since + ").", x + 20, yy, 280, 40, 13, k.C.warn); yy += 40 }
     if (d.rawin("confirm")) k.para("The Emperor at " + regionLabel(d.confirm) + " confirms one of the three names that lead the vote.", x + 20, yy, 280, 60, 12, k.C.muted)
     // right: projected vote and backing
     local rx = x + 340, rw = w - 340

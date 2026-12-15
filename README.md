@@ -257,6 +257,8 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **15 December 2026**
 
+- **15 Dec 2026, faith schisms and a shared view:** `faith_leaders_and_holy_wars` adds antipopes and disputed council elections,
+  and `::dlvaFaithsApi` (holy cities, leaders, schisms, and an `onHolyCity(fn)` callback when a holy city changes hands) for other modules. Not yet seen in game.
 - New: `ai_navy.nut`, idle AI fleets blockade, attack weaker fleets or return home, starts in dry run (not yet seen in game).
 - `ai_army_templates.nut` (v6): ships have their own dry-run switch (`fleets_dry`, on in the template) and a cap on ships ordered per faction over a few turns (not yet seen in game).
 - New: `nomad_horde.nut`, nomad hordes on the engine's own horde system, starts in dry run. An exclude list keeps chosen slots from ever becoming hordes, a horde army and leader are spawned once if no stack is left, and it warns on load when a horde faction has only its leader in the family (not yet seen in game).
