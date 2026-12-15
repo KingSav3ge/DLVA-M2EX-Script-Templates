@@ -94,7 +94,7 @@ local function kept(p) {
     return cache.list
 }
 // The first run records which realms hold land, so later arrivals count as risen.
-local function base() {
+local function baseline() {
     local s = st()
     if (s.based) return
     foreach (f in I().factions()) { try { if (I().alive(f)) s.start[f.name] <- true } catch (e) {} }
@@ -172,7 +172,7 @@ I().handle("switch", {
     ai = function(d) { return false }
 })
 local function offers(q) {
-    base()
+    baseline()
     local s = st(), p = I().player()
     if (p == null) return
     local asked = false
@@ -195,7 +195,7 @@ I().onQuarter(function(q) { try { offers(q) } catch (e) { log("offers: " + e) } 
 local function draw(a) {
     local k = K(), p = I().player(), s = st()
     if (p == null) return
-    base()
+    baseline()
     local left = waitLeft(), list = kept(p)
     k.label("You rule " + I().fname(p) + ". A realm that has returned, been formed or newly risen can be taken up in its place.", a.x, a.y, a.w, 26, 16, k.C.body, -1)
     k.label(left > 0 ? "You changed crowns lately. You can change again in " + left + " seasons."
