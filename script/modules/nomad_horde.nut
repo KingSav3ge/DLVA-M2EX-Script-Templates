@@ -5,7 +5,8 @@
 // WHAT IT DOES
 //   Steppe factions that lose their last town become roaming hordes instead of dying, using the engine's own
 //   Barbarian Invasion horde code (FactionRecord.canHorde and the horde_* sizes, UnitType.canHorde). Limits: hordes per
-//   faction, turns per horde, no horde for the player unless allowed. Nudges an idle horde at the weakest town in reach.
+//   faction, turns per horde, no horde for the player unless allowed, an exclude list. Spawns a horde army if none is left
+//   in the field, and nudges an idle horde at the weakest town in reach.
 //
 // NOT YET TESTED IN GAME
 //   Written on 15 Dec 2026, run only in a mock. Least certain: whether Medieval II still runs the horde code end to end
@@ -13,7 +14,7 @@
 //   while a faction is a horde.
 //
 // CHANGE THESE FOR YOUR MOD
-//   DATA: rebels (the rebel faction name), factions, units (unit types that may join a horde; each must be owned by a
+//   DATA: rebels (the rebel faction name), factions, exclude (slots another script borrows), spawn_age, units (unit types that may join a horde; each must be owned by a
 //   horde faction), horde sizes, max_rebirths, max_turns, nudge. start_dry true logs only.
 //   For a permanent switch you may also add can_horde and horde_* lines to descr_sm_factions; this script does not need them.
 //   Rename the dlva_ prefix and console names (::dlva_*) to your own.
@@ -25,7 +26,8 @@
 //
 // M2EX API USED
 //   ::game.factionRecord, ::units.get, ::persistent, ::stratMap.region/regionCount, factionByName, canHorde, horde*,
-//   isHorde, status, settlementCount, armyCount, army, leader, sedentaryTurns, strength, canBesiege, besiegeSettlement
+//   isHorde, status, settlementCount, armyCount, army, leader, sedentaryTurns, strength, canBesiege, besiegeSettlement,
+//   spawnArmy, createUnit, setLeader, ::units.generalUnit, ::game.isTileFree/tileRegionId, characterRecord, isFamilyMember
 //
 // DEPENDS ON / SHARES:  nothing
 // ############################################################################
@@ -44,6 +46,10 @@
 //   3. Limits: at most DATA.max_rebirths hordes per faction per campaign; a horde that has not settled after
 //      DATA.max_turns turns loses the switch (the engine may then let the faction die); the player's faction
 //      is left alone unless DATA.allow_player is true. Counts are kept in ::persistent, so they survive a save.
+//   5. Spawn: if a faction turns horde with no led army in the field, one horde army is spawned once per horde at
+//      its last town (Faction.spawnArmy + Army.createUnit, DATA.horde.min_units units from DATA.units it owns) and its
+//      general made leader when the faction has none on the map. Factions in DATA.exclude are never made hordes.
+//   At load it warns when a horde faction has no living family member besides its leader (it may die anyway).
 //   4. Nudge: if a horde's main army has sat still for DATA.nudge.idle_turns turns, it is sent to besiege the
 //      weakest town in reach that it clearly outnumbers, rebels first - the same calls as the rebel push
 //      (Army.canBesiege, Army.besiegeSettlement). At most DATA.nudge.max_orders such orders a round.
@@ -63,6 +69,7 @@ local DATA = {
     start_dry = true
     allow_player = false
     factions = ["cumans", "mongols"]
+    exclude = ["timurids"]
     units = ["Mongol Horse Archers", "Mongol Light Lancers"]
     horde = {
         min_units = 8
@@ -72,6 +79,7 @@ local DATA = {
         pop_per_unit = 250
         reduction = 4
     }
+    spawn_age = 30
     max_rebirths = 2
     max_turns = 30
     nudge = {
@@ -82,8 +90,10 @@ local DATA = {
     }
 }
 
+local NOT = {}
+foreach (n in DATA.exclude) NOT[n] <- true
 local FAC = {}
-foreach (n in DATA.factions) FAC[n] <- true
+foreach (n in DATA.factions) if (!(n in NOT)) FAC[n] <- true
 
 local p = { dry = DATA.start_dry != false, warned = {}, units0 = {}, rec0 = {}, round = null, orders = 0, seen = {} }
 
@@ -121,8 +131,10 @@ local function book() {
 }
 local function state(nm) {
     local b = book()
-    if (!(nm in b)) b[nm] <- { rebirths = 0, since = -1, horde = false, expired = false }
-    return b[nm]
+    if (!(nm in b)) b[nm] <- { rebirths = 0, since = -1, horde = false, expired = false, spawned = -1, x = -1, y = -1, rid = -1 }
+    local s = b[nm]
+    foreach (k in ["spawned", "x", "y", "rid"]) if (!(k in s)) s[k] <- -1   // older saves
+    return s
 }
 local function record_of(f) {
     local id = get(f, "id")
@@ -149,7 +161,7 @@ local function apply() {
         if (!(u in p.units0)) p.units0[u] <- truthy(get(t, "canHorde"))
         put(t, "canHorde", p.dry ? p.units0[u] : true)
     }
-    foreach (nm in DATA.factions) {
+    foreach (nm, _ in FAC) {
         local f = null
         try { f = c.factionByName(nm) } catch (e) {}
         local r = record_of(f)
@@ -168,6 +180,73 @@ local function apply() {
         }
     }
     say((p.dry ? "dry run: " : "") + "horde switch on for " + on + " factions, off for " + off + ", " + DATA.units.len() + " horde unit types")
+}
+
+// family members alive besides the leader, read from the records (wives and children are not family members)
+local function kin(f) {
+    local n = 0, all = whole(get(f, "characterRecordCount"))
+    for (local i = 0; i < all && i < 400; i++) {
+        local r = null
+        try { r = f.characterRecord(i) } catch (e) { break }
+        if (r != null && truthy(get(r, "isAlive")) && truthy(get(r, "isFamilyMember")) && (whole(get(r, "status")) & 1) == 0) n++
+    }
+    return n
+}
+local function check_family() {
+    local c = camp()
+    if (c == null) return
+    foreach (nm, _ in FAC) {
+        local f = null
+        try { f = c.factionByName(nm) } catch (e) {}
+        if (f == null || whole(get(f, "status")) >= 2) continue
+        if (kin(f) == 0) warn_once("kin" + nm, "WARNING " + nm + ": no family member besides the leader; it may die instead of becoming a horde")
+    }
+}
+// remember where the faction last held a town, for the spawn fallback
+local function remember(f, s) {
+    local cap = get(f, "capital")
+    if (cap == null) return
+    s.x = whole(get(cap, "tileX")); s.y = whole(get(cap, "tileY")); s.rid = whole(get(cap, "regionId"))
+}
+local RING = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2], [3, 0], [-3, 0], [0, 3], [0, -3]]
+local function free_tile(s) {
+    foreach (d in RING) {
+        local x = s.x + d[0], y = s.y + d[1]
+        try { if (::game.isTileFree(x, y) && (s.rid < 0 || ::game.tileRegionId(x, y) == s.rid)) return [x, y] } catch (e) {}
+    }
+    foreach (d in RING) { local x = s.x + d[0] * 2, y = s.y + d[1] * 2; try { if (::game.isTileFree(x, y)) return [x, y] } catch (e) {} }
+    return null
+}
+local function a_name(f) {          // a name from the faction's own records, so it is in its name list
+    local n = whole(get(f, "characterRecordCount"))
+    for (local i = n - 1; i >= 0 && i >= n - 80; i--) {
+        local r = null
+        try { r = f.characterRecord(i) } catch (e) { break }
+        local a = get(r, "shortName")
+        if (r != null && truthy(get(r, "isMale")) && typeof a == "string" && a != "") { local b = get(r, "lastName"); return [a, b == null ? "" : b] }
+    }
+    return null
+}
+local main_army = null
+local function spawn(f, nm, s, turn) {
+    if (s.spawned == s.rebirths || s.x < 0) return
+    s.spawned = s.rebirths       // once per horde, even if it fails
+    local tile = free_tile(s), who = a_name(f), guard = -1, ctype = 7
+    try { guard = ::units.generalUnit(get(f, "id"), false).index } catch (e) {}
+    try { ctype = ::Enum.CharacterType.namedCharacter } catch (e) {}
+    if (tile == null || who == null || guard < 0) { say("SPAWN failed " + nm + ": no free tile, name or bodyguard"); return }
+    if (p.dry) { say("DRY spawn " + nm + ": would raise a horde army at " + tile[0] + "," + tile[1]); return }
+    local army = null
+    try { army = f.spawnArmy(who[0], who[1], ctype, "", "", tile[0], tile[1], DATA.spawn_age, true, 0, guard, 1, 0, 0, -1) } catch (e) { say("SPAWN failed " + nm + ": " + e); return }
+    if (army == null) { say("SPAWN failed " + nm + ": engine gave no army"); return }
+    local own = [], made = 1, id = get(f, "id")
+    foreach (u in DATA.units) { local t = null; try { t = ::units.get(u) } catch (e) {} try { if (t != null && t.hasOwnership(id)) own.append(u) } catch (e) {} }
+    for (local i = 0; own.len() > 0 && made < DATA.horde.min_units && i < DATA.horde.min_units * 2; i++) {
+        try { if (army.createUnit(own[i % own.len()], 1, 0, 0, -1) != null) made++ } catch (e) { warn_once("cu", "createUnit failed: " + e); break }
+    }
+    local lead = get(f, "leader")
+    if (lead == null || get(lead, "character") == null) { try { f.setLeader(army.leader.record, true) } catch (e) { warn_once("lead", "setLeader failed: " + e) } }
+    say("SPAWN " + nm + ": " + who[0] + " " + who[1] + " with " + made + " units at " + tile[0] + "," + tile[1] + " (T" + turn + ")")
 }
 
 // 4. the nudge: the weakest town in reach that this army outnumbers, rebels first
@@ -191,7 +270,7 @@ local function target_for(nm, a) {
     }
     return top
 }
-local function main_army(f) {
+main_army = function(f) {
     local top = null, n = whole(get(f, "armyCount"))
     for (local i = 0; i < n; i++) {
         local a = null
@@ -242,7 +321,8 @@ local function on_turn(f) {
         say("SETTLED " + nm + " at T" + turn + " after " + (turn - s.since) + " turns" + (cap != null ? ", capital " + cap : "") + ", " + towns + " towns")
         if (s.rebirths >= DATA.max_rebirths) apply()   // that was the last horde allowed: switch off for next time
     }
-    if (!horde) return
+    if (!horde) { if (towns > 0) remember(f, s); return }
+    if (towns == 0 && main_army(f) == null) spawn(f, nm, s, turn)
     if (!s.expired && turn - s.since >= DATA.max_turns) {
         s.expired = true
         say("EXPIRED " + nm + ": still a horde after " + DATA.max_turns + " turns; horde switch off")
@@ -253,7 +333,7 @@ local function on_turn(f) {
 }
 
 local function listen(name, handler) { try { ::events.on(name, handler) } catch (e) { say("events.on(" + name + ") failed: " + e) } }
-listen("campaignMapLoaded", function(...) { try { apply() } catch (err) { warn_once("apply", "apply: " + err) } })
+listen("campaignMapLoaded", function(...) { try { apply(); check_family() } catch (err) { warn_once("apply", "apply: " + err) } })
 listen("unloadCampaign", function(...) { p.seen = {}; p.round = null; p.orders = 0 })
 listen("FactionTurnStart", function(e) {
     try { on_turn(get(e, "faction")) } catch (err) { warn_once("turn", "turn: " + err) }
@@ -266,10 +346,10 @@ getroottable().dlva_horde_dry <- function(on) {
 }
 getroottable().dlva_horde_list <- function() {
     local b = book()
-    foreach (nm in DATA.factions) {
+    foreach (nm, _ in FAC) {
         local s = nm in b ? b[nm] : null
         say(nm + ": " + (s == null ? "no horde yet" : (s.horde ? "HORDE since T" + s.since : "settled") + ", hordes " + s.rebirths + "/" + DATA.max_rebirths + (s.expired ? ", expired" : "")))
     }
 }
-say("module loaded (v1): dry run " + (p.dry ? "on" : "off") + ", " + DATA.factions.len() + " factions, " + DATA.max_rebirths + " hordes each, " + DATA.max_turns + " turns")
-if (camp() != null) { try { apply() } catch (err) { warn_once("apply", "apply: " + err) } }
+say("module loaded (v1): dry run " + (p.dry ? "on" : "off") + ", " + FAC.len() + " factions, " + DATA.max_rebirths + " hordes each, " + DATA.max_turns + " turns")
+if (camp() != null) { try { apply(); check_family() } catch (err) { warn_once("apply", "apply: " + err) } }
