@@ -31,6 +31,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `ai_army_templates.nut` | `dlva_ai_armies.nut` |
 | `ai_activity_log.nut` | `dlva_ai_watch.nut` |
 | `ai_rebel_push.nut` | `dlva_ai_rebelpush.nut` |
+| `ai_navy.nut` | `dlva_ai_navy.nut` |
 | `nomad_horde.nut` | `dlva_ai_horde.nut` |
 | `ai_siege_and_invasion_watch.nut` | `dlva_ai_warwatch.nut` |
 | `realm_economy_bb_systems.nut` | `dlva_realm.nut` |
@@ -128,6 +129,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `ai_army_templates.nut` | Per-faction army templates. Each AI turn: pick an active template by personality, steer recruiting via setProductionControllers -> setRecruitBias, add quick templates (relief/levy/raid) when besieged or short, and top up through Settlement.recruitmentOption/queueRecruitmentOption without ever creating free units. | yes; the v5 recruitment change not yet |
 | `ai_personalities.nut` | Living AI personalities: a behaviour vector summed from six layers (base type, world era, ambition, ruler temperament, trait quirks, mood drift) that drives production personas, betrayal tag, agent/region biases (aiTurn) and stance to every faction (calculateLtgd). Switches Faction.aiLabel mid-game. | yes; the Hindu and Buddhist faith family not yet |
 | `ai_rebel_push.nut` | Sends a strong idle AI army at a weak rebel town next door, and the nearest one against rebels in its own land. Starts in dry run: it only logs until you switch it on. | not yet (written 14 Dec) |
+| `ai_navy.nut` | Gives idle AI fleets one order a turn: blockade an enemy port it can hold, attack a weaker enemy fleet nearby, or sail home. Starts in dry run. | not yet (written 15 Dec) |
 | `nomad_horde.nut` | Steppe factions that lose their last town become roaming hordes instead of dying, using the engine's own horde code, with limits on rebirths and turns and a nudge for idle hordes. Starts in dry run. | not yet (written 15 Dec) |
 | `ai_siege_and_invasion_watch.nut` | Logs AI sieges that could be ended by assault, and which armies could gather against an invader. Gives no orders. | not yet (written 14 Dec) |
 | `ai_solvency.nut` | An AI realm deep in debt stands down the troops it cannot pay, at home, mercenaries and green troops first; hopeless debt is written down once it earns again. | not yet (written 15 Dec) |
@@ -255,6 +257,8 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **15 December 2026**
 
+- New: `ai_navy.nut`, idle AI fleets blockade, attack weaker fleets or return home, starts in dry run (not yet seen in game).
+- `ai_army_templates.nut` (v6): ships have their own dry-run switch (`fleets_dry`, on in the template) and a cap on ships ordered per faction over a few turns (not yet seen in game).
 - New: `nomad_horde.nut`, nomad hordes on the engine's own horde system, starts in dry run. An exclude list keeps chosen slots from ever becoming hordes, a horde army and leader are spawned once if no stack is left, and it warns on load when a horde faction has only its leader in the family (not yet seen in game).
 - **15 Dec 2026, any turns per year:** the event engine's clock (`01_event_engine`) was year*4 + engine season, which did not run forward (at 4 turns a year M2EX's season read 0, 3, 1, 2). It now counts quarter years from the turn counter and exposes `tpy()`, `qpt()` and `covers(season)`. Fourteen modules that held turn counts written for 4 turns a year now read the descr_strat timescale through a small `T4(n)` prelude, so cooldowns, wars, elections and tech dates keep their length in years at 2 turns a year. Seasonal steps use `covers()`/`inSeason()`. `dated_disasters` compounds its band chances when one turn spans several quarters. Popup control: a neighbour's own news stays in the chronicle, at most 2 news popups a turn (`NEWS_PER_TURN`), at most 3 cards waiting (`QUEUE_MAX`); `grain_and_famine` gives player towns a 35% roll and one open shortage at a time.
 - `ai_rebel_push.nut`: order caps, garrison and leader/heir/crusade skips, 1.5x/1.2x strength ratios and a 4-turn rest (not yet seen in game).
