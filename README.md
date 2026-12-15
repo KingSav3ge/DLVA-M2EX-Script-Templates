@@ -67,6 +67,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `starting_access.nut` | `dlva_access.nut` |
 | `armies_at_home_and_veteran_names.nut` | `dlva_host.nut` |
 | `court_heir_and_council.nut` | `dlva_court.nut` |
+| `ai_solvency.nut` | `dlva_solvency.nut` |
 | `take_up_another_crown.nut` | `dlva_switch.nut` |
 | `realm_ledger.nut` | `dlva_ledger.nut` |
 | `02_options.nut` | `dlva_02_options.nut` |
@@ -123,6 +124,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `ai_personalities.nut` | Living AI personalities: a behaviour vector summed from six layers (base type, world era, ambition, ruler temperament, trait quirks, mood drift) that drives production personas, betrayal tag, agent/region biases (aiTurn) and stance to every faction (calculateLtgd). Switches Faction.aiLabel mid-game. | yes; the Hindu and Buddhist faith family not yet |
 | `ai_rebel_push.nut` | Sends a strong idle AI army at a weak rebel town next door, and the nearest one against rebels in its own land. Starts in dry run: it only logs until you switch it on. | not yet (written 14 Dec) |
 | `ai_siege_and_invasion_watch.nut` | Logs AI sieges that could be ended by assault, and which armies could gather against an invader. Gives no orders. | not yet (written 14 Dec) |
+| `ai_solvency.nut` | An AI realm deep in debt stands down the troops it cannot pay, at home, mercenaries and green troops first; hopeless debt is written down once it earns again. | not yet (written 15 Dec) |
 
 ### Realm, economy and settlements
 
@@ -259,6 +261,7 @@ It does not mean every feature was played through. The templates themselves, wit
 - Fixed: `prestige_victories.nut`, `realm_economy_bb_systems.nut`, `formable_nations.nut`, `colonies_and_revolts.nut` and `military_orders_events.nut`
   log what the console answers instead of taking it for success, and read positions from `tileX`/`tileY` (untested in game).
 - `technology_spread.nut` now sets one event counter per realm and technique, so building files can gate recruit lines on it (untested in game).
+- New: `ai_solvency.nut` (untested in game).
 - New: `take_up_another_crown.nut`; `02_options.nut` has its switch `crown_offers` (untested in game).
 - New: `court_heir_and_council.nut` and `armies_at_home_and_veteran_names.nut` (untested in game).
 - New: `realm_ledger.nut` and `02_options.nut`; four world scripts now ask `::dlvaOptionOn` before acting (untested in game).
