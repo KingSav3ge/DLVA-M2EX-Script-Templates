@@ -20,6 +20,8 @@ personal credit owed or desired."
   written for DLVA; no BCBuff script, text or art is included.
 - **Stainless Steel**: the idea that famous people join a court, behind `great_people`. The people, text, rules and
   code are DLVA's own; nothing was copied.
+- **Bellum Crucis 7** (MTW Italia team): the idea of dynastic houses behind `noble_houses`. The houses, text, rules
+  and code are DLVA's own; nothing was copied.
 - **A World in Total War**: its paintings of natural wonders prompted `natural_wonders`. The code and text are DLVA's
   own; the paintings belong to that mod and are not included. Its per-turn AI timing also gave the idea for the timing in
   `ai_activity_log`; no code was reused.

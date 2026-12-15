@@ -82,6 +82,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `unions_by_agreement.nut` | `dlva_unions.nut` |
 | `realm_tidings_and_last_stands.nut` | `dlva_tidings.nut` |
 | `great_people.nut` | `dlva_people.nut` |
+| `noble_houses.nut` | `dlva_houses.nut` |
 | `natural_wonders.nut` | `dlva_wonders.nut` |
 | `minimap_zoom_on_load.nut` | `dlva_minimap.nut` |
 | `ui/panel_kit_renderer.nut` | `ui/dlva_ui_compat.nut` |
@@ -174,6 +175,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `military_offices.nut` | Three military offices per faction (commander, marshal, admiral) as ancillaries named by culture group; vacancies go to the best general by command/career. | yes |
 | `provincial_great_offices.nut` | Great provincial offices (Duke of X, Strategos of Y) held for the faction that holds the key city, given to the lord governing it, named by culture group. | yes |
 | `great_people.nut` | Historical scholars, builders, poets, captains and others seek a patron in their own lifetimes. A ruler takes them in for a price and a pension; they leave a court in debt, and leave a legacy at death. | loads (14 Dec); features not yet seen |
+| `noble_houses.nut` | Ruling families as house traits passed from father to son; the ruler's kin hold the higher level each quarter. Also opens EDCT content by calendar year through event counters. | not yet (written 15 Dec) |
 | `succession_guard.nut` | Names an heir when a faction has none, and crowns the best living lord when it has no living leader, so a realm does not fall while a grown lord is left. Raises a young kinsman when an ageing leader has nobody to follow him. | yes: crowned a leader and named heirs (14 Dec); the young kinsman not yet |
 | `starting_access.nut` | Military access on turn one between vassals and lords and between listed pairs, which `descr_strat` cannot express. | not yet (written 14 Dec) |
 | `settlement_lordships.nut` | A lordship ancillary per settlement given to its governor, renamed by culture/faith/size (Count of Paris, Emir of Aleppo); ruler and heir titles follow succession; raises ancillary limit. | yes |
@@ -257,6 +259,7 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **15 December 2026**
 
+- New: `noble_houses.nut`, ruling-family house traits and calendar-year event counters (not yet seen in game).
 - **15 Dec 2026, faith schisms and a shared view:** `faith_leaders_and_holy_wars` adds antipopes and disputed council elections,
   and `::dlvaFaithsApi` (holy cities, leaders, schisms, and an `onHolyCity(fn)` callback when a holy city changes hands) for other modules. Not yet seen in game.
 - New: `ai_navy.nut`, idle AI fleets blockade, attack weaker fleets or return home, starts in dry run (not yet seen in game).
