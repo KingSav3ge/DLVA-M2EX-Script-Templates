@@ -67,6 +67,8 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `starting_access.nut` | `dlva_access.nut` |
 | `armies_at_home_and_veteran_names.nut` | `dlva_host.nut` |
 | `court_heir_and_council.nut` | `dlva_court.nut` |
+| `ruler_campaigns.nut` | `dlva_lives.nut` |
+| `court_favour.nut` | `dlva_favour.nut` |
 | `ai_solvency.nut` | `dlva_solvency.nut` |
 | `take_up_another_crown.nut` | `dlva_switch.nut` |
 | `realm_ledger.nut` | `dlva_ledger.nut` |
@@ -139,6 +141,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `convoys_mercenaries_border_quarrels.nut` | Convoys for blockaded ports, mercenary arrears, frontier incidents between neighbours, port charters that survive succession only if honoured. | yes |
 | `unit_upgrades.nut` | Veterans standing in a town that can recruit the better unit are re-equipped for gold and chevrons. Regiments can be named. AI realms use the same rules. | loads (14 Dec); features not yet seen |
 | `take_up_another_crown.nut` | The player may leave the present realm and rule one that has returned, formed a nation or newly risen, from a panel page or an offer card. | not yet (written 15 Dec) |
+| `court_favour.nut` | Great lords stand high or low with the crown (a Senate stand-in): war service, loyalty, gifts and the court's requests move the score; it moves loyalty and other scripts can read it. | not yet (written 15 Dec) |
 
 ### Faith
 
@@ -197,6 +200,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `realm_tidings_and_last_stands.nut` | News when a neighbour or ally rises, declines, or has its capital besieged or lost. A beaten AI realm makes one last stand. | loads (14 Dec); features not yet seen |
 | `court_heir_and_council.nut` | Choose your heir, win over the lords or pardon the towns, and hear of new rulers abroad. | not yet (written 14 Dec) |
 | `armies_at_home_and_veteran_names.nut` | Field armies in their own land slowly refill their ranks for pay, for every realm, and veteran regiments earn a name. | not yet (written 14 Dec) |
+| `ruler_campaigns.nut` | A great ruler of the start must live to see his campaign done (the "Alexander lives" idea): hold the listed places by a year while he rules. | not yet (written 15 Dec) |
 
 ### UI
 
@@ -263,6 +267,7 @@ It does not mean every feature was played through. The templates themselves, wit
 - Fixed: `prestige_victories.nut`, `realm_economy_bb_systems.nut`, `formable_nations.nut`, `colonies_and_revolts.nut` and `military_orders_events.nut`
   log what the console answers instead of taking it for success, and read positions from `tileX`/`tileY` (untested in game).
 - `technology_spread.nut` now sets one event counter per realm and technique, so building files can gate recruit lines on it (untested in game).
+- New: `court_favour.nut` and `ruler_campaigns.nut`; `00_panel_kit.nut` narrows page buttons when a panel has five or more pages (untested in game).
 - New: `ai_solvency.nut` (untested in game).
 - New: `take_up_another_crown.nut`; `02_options.nut` has its switch `crown_offers` (untested in game).
 - New: `court_heir_and_council.nut` and `armies_at_home_and_veteran_names.nut` (untested in game).

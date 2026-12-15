@@ -315,8 +315,9 @@ if (!("kit" in ::dlvaUI)) {
         K.rule(x + 34, y + 101, w - 68)
         local pages = K.pages(tab.id)
         if (pages.len() > 1) foreach (i, p in pages) {
-            local pid = p.id, bx2 = x + w - 142 - (pages.len() - i) * 188
-            if (K.button(("page" in p) ? p.page : p.title, bx2, y + 44, 180, 34, true, p.tip, pid == tab.id, "page")) K.pending.append(function() { K.open = pid })
+            local bw = pages.len() > 4 ? 140 : 180      // five or more pages: narrower buttons, so they clear the title
+            local pid = p.id, bx2 = x + w - 142 - (pages.len() - i) * (bw + 8)
+            if (K.button(("page" in p) ? p.page : p.title, bx2, y + 44, bw, 34, true, p.tip, pid == tab.id, "page")) K.pending.append(function() { K.open = pid })
         }
         if (K.button("Close", x + w - 134, y + 44, 96, 34, true, "Return to the campaign map")) K.pending.append(function() { K.close() })
         try { tab.draw({ x = x + 34, y = y + 123, w = w - 68, h = h - 157 }) }
