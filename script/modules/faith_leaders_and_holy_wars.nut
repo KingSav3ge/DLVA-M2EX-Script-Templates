@@ -159,10 +159,10 @@ local FAITHS = {
                   holy = ["Jerusalem_Province"] },
     heretic   = { title = "Cathar Bishop of Toulouse", council = "Council of the Perfecti", war = "none", seats = ["Toulouse_Province"],
                   holy = ["Toulouse_Province"] },
-    hinduism  = { title = "Shankaracharya of Dwarka", council = "Assembly of Acharyas", war = "none", seats = ["DLVA9_East_Turukhan_Region", "DLVA8_Unalaska_Islands_Region"],
-                  holy = ["DLVA9_East_Turukhan_Region", "DLVA8_Unalaska_Islands_Region"] },   // Dwarka and Somnath; Sharada in Kashmir
-    buddhism  = { title = "Elder of the Sangha", council = "Council of the Sangha", war = "none", seats = ["DLVA9_East_Pur_Region", "DLVA8_Yukon_Coastal_Region"],
-                  holy = ["DLVA9_East_Pur_Region", "DLVA8_Yukon_Coastal_Region"] },   // Qocho (Turfan); Ladakh
+    hinduism  = { title = "Shankaracharya of Dwarka", council = "Assembly of Acharyas", war = "none", seats = [],
+                  holy = [] },   // DLVA: Dwarka, Somnath and Kashmir are off its map; list your own region names
+    buddhism  = { title = "Elder of the Sangha", council = "Council of the Sangha", war = "none", seats = [],
+                  holy = [] },   // DLVA: Qocho and Ladakh are off its map; list your own region names
     protestant = { title = "Presiding Superintendent", council = "General Synod", seats = ["Erfurt_Province"],
                   holy = ["Erfurt_Province"] },
 }
