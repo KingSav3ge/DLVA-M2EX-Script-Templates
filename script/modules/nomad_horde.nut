@@ -1,0 +1,275 @@
+// ############################################################################
+// TEMPLATE: nomad_horde.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
+// Category: ai behaviour
+//
+// WHAT IT DOES
+//   Steppe factions that lose their last town become roaming hordes instead of dying, using the engine's own
+//   Barbarian Invasion horde code (FactionRecord.canHorde and the horde_* sizes, UnitType.canHorde). Limits: hordes per
+//   faction, turns per horde, no horde for the player unless allowed. Nudges an idle horde at the weakest town in reach.
+//
+// NOT YET TESTED IN GAME
+//   Written on 15 Dec 2026, run only in a mock. Least certain: whether Medieval II still runs the horde code end to end
+//   (the strings and the campaign_db <hordes> section are there), and what the engine does when the switch goes off
+//   while a faction is a horde.
+//
+// CHANGE THESE FOR YOUR MOD
+//   DATA: rebels (the rebel faction name), factions, units (unit types that may join a horde; each must be owned by a
+//   horde faction), horde sizes, max_rebirths, max_turns, nudge. start_dry true logs only.
+//   For a permanent switch you may also add can_horde and horde_* lines to descr_sm_factions; this script does not need them.
+//   Rename the dlva_ prefix and console names (::dlva_*) to your own.
+//
+// LOAD
+//   Copy to <Medieval II Total War>\script\modules\ (game root). There is no mod gate, so it runs under every mod.
+//
+// HOOKS:  campaignMapLoaded, FactionTurnStart, unloadCampaign
+//
+// M2EX API USED
+//   ::game.factionRecord, ::units.get, ::persistent, ::stratMap.region/regionCount, factionByName, canHorde, horde*,
+//   isHorde, status, settlementCount, armyCount, army, leader, sedentaryTurns, strength, canBesiege, besiegeSettlement
+//
+// DEPENDS ON / SHARES:  nothing
+// ############################################################################
+
+// ============================================================================
+// DLVA nomad horde - a steppe faction that loses its last town becomes a roaming horde instead of dying,
+// then settles again when it takes a town. Built on the engine's own horde system (the Barbarian Invasion
+// code that Medieval II still carries): this module switches it on per faction and adds limits and a nudge.
+//
+// What it does:
+//   1. On every campaign load it sets the descr_sm_factions horde switch (FactionRecord.canHorde) and the horde
+//      size for each faction in DATA.factions, and marks DATA.units as able to join a horde (UnitType.canHorde).
+//      The engine keeps none of this in the save, so it is set again on each load.
+//   2. The engine does the rest: when such a faction loses its last settlement it turns into a horde
+//      (Faction.isHorde), its strategy AI picks a target region, and the horde settles when it takes a town.
+//   3. Limits: at most DATA.max_rebirths hordes per faction per campaign; a horde that has not settled after
+//      DATA.max_turns turns loses the switch (the engine may then let the faction die); the player's faction
+//      is left alone unless DATA.allow_player is true. Counts are kept in ::persistent, so they survive a save.
+//   4. Nudge: if a horde's main army has sat still for DATA.nudge.idle_turns turns, it is sent to besiege the
+//      weakest town in reach that it clearly outnumbers, rebels first - the same calls as the rebel push
+//      (Army.canBesiege, Army.besiegeSettlement). At most DATA.nudge.max_orders such orders a round.
+// DATA.start_dry true: nothing is switched on and no order is given; it logs what it would do.
+// Console: sq ::dlva_horde_dry(true|false)   sq ::dlva_horde_list()
+// Log: "[HORDE]".
+// Licence: MIT (see LICENSE). Written for Deus Lo Vult: Ascendance. Example DATA (vanilla names), starts in dry run.
+// Credit, ideas only: nomad hordes as in Rome: Total War - Barbarian Invasion and the REX survey; no code reused.
+// Everything specific to one mod is in DATA below; the logic under it needs no change.
+// ============================================================================
+
+local PREFIX = "[HORDE] "
+local function say(m) { println(PREFIX + m) }
+
+local DATA = {
+    rebels = "slave"
+    start_dry = true
+    allow_player = false
+    factions = ["cumans", "mongols"]
+    units = ["Mongol Horse Archers", "Mongol Light Lancers"]
+    horde = {
+        min_units = 8
+        max_units = 16
+        min_named = 1
+        max_percent = 80
+        pop_per_unit = 250
+        reduction = 4
+    }
+    max_rebirths = 2
+    max_turns = 30
+    nudge = {
+        idle_turns = 2
+        ratio = 1.5
+        max_tiles = 80
+        max_orders = 6
+    }
+}
+
+local FAC = {}
+foreach (n in DATA.factions) FAC[n] <- true
+
+local p = { dry = DATA.start_dry != false, warned = {}, units0 = {}, rec0 = {}, round = null, orders = 0, seen = {} }
+
+local function warn_once(k, m) { if (k in p.warned) return; p.warned[k] <- true; say(m) }
+local function get(o, k) {
+    if (o == null) return null
+    try { local v = o[k]; if (typeof v == "function") v = v.call(o); return v } catch (e) {}
+    return null
+}
+local function put(o, k, v) {
+    if (o == null) return false
+    try { o[k] = v; return true } catch (e) { warn_once("put" + k, "cannot set " + k + ": " + e) }
+    return false
+}
+local function num(v, d) { if (v == null) return d; try { return v.tofloat() } catch (e) {} return d }
+local function whole(v) { return num(v, 0.0).tointeger() }
+local function truthy(v) { return v == true || v == 1 }
+local function fname(f) { local v = get(f, "name"); return typeof v == "string" && v.len() > 0 ? v : null }
+local function camp() {
+    try { local c = ::Campaign.current(); if (c != null && truthy(get(c, "isOpen"))) return c } catch (e) {}
+    return null
+}
+local function far(x1, y1, x2, y2) {
+    local dx = x1 > x2 ? x1 - x2 : x2 - x1, dy = y1 > y2 ? y1 - y2 : y2 - y1
+    return dx > dy ? dx : dy
+}
+// saved per-faction state: { rebirths, since, horde, expired }
+local function book() {
+    try {
+        if (!("dlvaHorde" in ::persistent)) ::persistent.dlvaHorde <- {}
+        return ::persistent.dlvaHorde
+    } catch (e) { warn_once("persist", "::persistent not available; counts reset on reload: " + e) }
+    if (!("mem" in p)) p.mem <- {}
+    return p.mem
+}
+local function state(nm) {
+    local b = book()
+    if (!(nm in b)) b[nm] <- { rebirths = 0, since = -1, horde = false, expired = false }
+    return b[nm]
+}
+local function record_of(f) {
+    local id = get(f, "id")
+    if (id == null) return null
+    try { return ::game.factionRecord(id) } catch (e) { warn_once("rec", "faction records not readable: " + e) }
+    return null
+}
+local function wanted(f, nm) {
+    if (p.dry) return false
+    if (truthy(get(f, "isPlayerControlled")) && !DATA.allow_player) return false
+    local s = state(nm)
+    return !s.expired && s.rebirths < DATA.max_rebirths
+}
+
+// 1. switches: set on every load, restored to the data-file values when the module is switched to dry run
+local function apply() {
+    local c = camp()
+    if (c == null) return
+    local on = 0, off = 0
+    foreach (u in DATA.units) {
+        local t = null
+        try { t = ::units.get(u) } catch (e) {}
+        if (t == null) { warn_once("unit" + u, "unit type not found: " + u); continue }
+        if (!(u in p.units0)) p.units0[u] <- truthy(get(t, "canHorde"))
+        put(t, "canHorde", p.dry ? p.units0[u] : true)
+    }
+    foreach (nm in DATA.factions) {
+        local f = null
+        try { f = c.factionByName(nm) } catch (e) {}
+        local r = record_of(f)
+        if (r == null) continue
+        if (!(nm in p.rec0)) p.rec0[nm] <- { canHorde = truthy(get(r, "canHorde")) }
+        local w = wanted(f, nm)
+        if (w) {
+            put(r, "canHorde", true)
+            put(r, "hordeMinUnits", DATA.horde.min_units); put(r, "hordeMaxUnits", DATA.horde.max_units)
+            put(r, "hordeMinNamedCharacters", DATA.horde.min_named); put(r, "hordeMaxPercentStack", DATA.horde.max_percent)
+            put(r, "hordePopPerUnit", DATA.horde.pop_per_unit); put(r, "hordeReductionPerHorde", DATA.horde.reduction)
+            on++
+        } else {
+            put(r, "canHorde", p.dry ? p.rec0[nm].canHorde : false)
+            off++
+        }
+    }
+    say((p.dry ? "dry run: " : "") + "horde switch on for " + on + " factions, off for " + off + ", " + DATA.units.len() + " horde unit types")
+}
+
+// 4. the nudge: the weakest town in reach that this army outnumbers, rebels first
+local function target_for(nm, a) {
+    local top = null, n = 0
+    try { n = ::stratMap.regionCount() } catch (e) { warn_once("regions", "regions not readable: " + e); return null }
+    for (local i = 0; i < n; i++) {
+        local r = null
+        try { r = ::stratMap.region(i) } catch (e) { continue }
+        local s = get(r, "settlement")
+        if (s == null) continue
+        local owner = fname(get(s, "owner"))
+        if (owner == null || owner == nm || whole(get(s, "siegeCount")) > 0) continue
+        local d = far(a.x, a.y, whole(get(s, "tileX")), whole(get(s, "tileY")))
+        if (d > DATA.nudge.max_tiles) continue
+        local g = get(s, "army"), st = whole(get(g, "strength"))
+        if (a.strength < st * DATA.nudge.ratio) continue
+        local rebel = owner == DATA.rebels
+        if (top == null || (rebel && !top.rebel) || (rebel == top.rebel && (st < top.st || (st == top.st && d < top.d))))
+            top = { s = s, name = get(s, "name"), owner = owner, st = st, d = d, rebel = rebel }
+    }
+    return top
+}
+local function main_army(f) {
+    local top = null, n = whole(get(f, "armyCount"))
+    for (local i = 0; i < n; i++) {
+        local a = null
+        try { a = f.army(i) } catch (e) { break }
+        if (a == null || truthy(get(a, "isNavy")) || get(a, "transportingNavy") != null || get(a, "siege") != null) continue
+        local c = get(a, "leader")
+        if (c == null || get(a, "inSettlement") != null) continue
+        local st = whole(get(a, "strength"))
+        if (top == null || st > top.strength)
+            top = { army = a, name = get(get(c, "record"), "fullName"), strength = st, units = whole(get(a, "unitCount")),
+                    x = whole(get(c, "x")), y = whole(get(c, "y")), still = whole(get(c, "sedentaryTurns")) }
+    }
+    return top
+}
+local function nudge(f, nm, turn) {
+    if (truthy(get(f, "isPlayerControlled"))) return
+    local a = main_army(f)
+    if (a == null || a.still < DATA.nudge.idle_turns) return
+    local t = target_for(nm, a)
+    if (t == null) { say(nm + ": horde army " + a.name + " has no town in reach it can take"); return }
+    local text = nm + " " + a.name + " (" + a.units + " units, strength " + a.strength + ") -> " + t.name + " of " + t.owner +
+                 " (garrison strength " + t.st + ", " + t.d + " tiles)"
+    if (p.dry) { say("DRY nudge " + text); return }
+    if (p.round != turn) { p.round = turn; p.orders = 0 }
+    if (p.orders >= DATA.nudge.max_orders) return
+    local ok = false
+    try { ok = a.army.canBesiege(t.s) == true } catch (e) { warn_once("can", "canBesiege failed: " + e); return }
+    if (!ok) { say("REFUSED canBesiege " + text); return }
+    try { ok = a.army.besiegeSettlement(t.s, false) == true } catch (e) { warn_once("bes", "besiegeSettlement failed: " + e); return }
+    p.orders++
+    say((ok ? "NUDGE " : "REFUSED order ") + text)
+}
+
+// 2-3. watch each horde faction at its turn start
+local function on_turn(f) {
+    local c = camp(), nm = fname(f)
+    if (c == null || nm == null || !(nm in FAC)) return
+    local turn = whole(get(c, "turnNumber")), s = state(nm)
+    local horde = truthy(get(f, "isHorde")), towns = whole(get(f, "settlementCount")), status = whole(get(f, "status"))
+    if (status >= 2) { if (!(nm in p.seen)) { p.seen[nm] <- true; say(nm + ": faction is dead (status " + status + ")") } return }
+    if (horde && !s.horde) {
+        s.horde = true; s.since = turn; s.rebirths++
+        say("FORMED " + nm + ": horde " + s.rebirths + " of " + DATA.max_rebirths + " at T" + turn + ", " + whole(get(f, "armyCount")) +
+            " armies, " + whole(get(f, "characterCount")) + " characters")
+    } else if (!horde && s.horde) {
+        s.horde = false
+        local cap = get(get(f, "capital"), "name")
+        say("SETTLED " + nm + " at T" + turn + " after " + (turn - s.since) + " turns" + (cap != null ? ", capital " + cap : "") + ", " + towns + " towns")
+        if (s.rebirths >= DATA.max_rebirths) apply()   // that was the last horde allowed: switch off for next time
+    }
+    if (!horde) return
+    if (!s.expired && turn - s.since >= DATA.max_turns) {
+        s.expired = true
+        say("EXPIRED " + nm + ": still a horde after " + DATA.max_turns + " turns; horde switch off")
+        apply()
+        return
+    }
+    if (towns == 0) nudge(f, nm, turn)
+}
+
+local function listen(name, handler) { try { ::events.on(name, handler) } catch (e) { say("events.on(" + name + ") failed: " + e) } }
+listen("campaignMapLoaded", function(...) { try { apply() } catch (err) { warn_once("apply", "apply: " + err) } })
+listen("unloadCampaign", function(...) { p.seen = {}; p.round = null; p.orders = 0 })
+listen("FactionTurnStart", function(e) {
+    try { on_turn(get(e, "faction")) } catch (err) { warn_once("turn", "turn: " + err) }
+})
+
+getroottable().dlva_horde_dry <- function(on) {
+    p.dry = on != false
+    apply()
+    say("dry run " + (p.dry ? "on" : "off"))
+}
+getroottable().dlva_horde_list <- function() {
+    local b = book()
+    foreach (nm in DATA.factions) {
+        local s = nm in b ? b[nm] : null
+        say(nm + ": " + (s == null ? "no horde yet" : (s.horde ? "HORDE since T" + s.since : "settled") + ", hordes " + s.rebirths + "/" + DATA.max_rebirths + (s.expired ? ", expired" : "")))
+    }
+}
+say("module loaded (v1): dry run " + (p.dry ? "on" : "off") + ", " + DATA.factions.len() + " factions, " + DATA.max_rebirths + " hordes each, " + DATA.max_turns + " turns")
+if (camp() != null) { try { apply() } catch (err) { warn_once("apply", "apply: " + err) } }
