@@ -241,6 +241,12 @@ It does not mean every feature was played through. The templates themselves, wit
 
 ## Changes
 
+**15 December 2026**
+
+- **15 Dec 2026, realm bill timescale:** `realm_economy_bb_systems` charged BB's per-turn bill (settlement, field and defence costs) at full rate on a 4-turn year,
+  so the player paid twice what BB intended and the finance screen never showed it. New `CFG.billScale` (100 on a 2-turn year, 50 on 4) scales the bill
+  and the share/loan rate; the bill is logged every turn as `[REALM] bill ...`.
+
 **14 December 2026**
 
 - **14 Dec 2026, settlement positions and payments:** `culture_mechanics`, `faith_leaders_and_holy_wars` and `faith_yearly_practices` read

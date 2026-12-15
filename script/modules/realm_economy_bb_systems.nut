@@ -97,7 +97,8 @@ local CFG = {
     crusadeMercTurns = 4,
     turmoilTurns = 32,
     aiReliefEvery = 40, aiReliefBelow = 20000, aiReliefPerSettlement = 4000, aiReliefCap = 40000,
-    slaveRelief = 10000
+    slaveRelief = 10000,
+    billScale = 50                    // percent of BB's per-turn bill. BB has 2 turns a year: use 100 there, 50 on a 4-turn year
 }
 local SECTORS = [
     { id = "agri",    label = "Agriculture", chains = ["hinterland_farms"], p = 5,  turns = 6, fee = 0,    pos = "tokus_positive_event_agriculture", neg = "tokus_negative_event_agriculture" },
@@ -346,9 +347,10 @@ local function fieldCost(f) {
 local function defenceCost(usage, lvl) {
     local over = usage > 50 ? usage - 50 : 0
     local c = over * (100 + 10 * (lvl - 1)) / 10 + 500 * (lvl - 1)
-    return (c + 250) / 500 * 500
+    c = c * CFG.billScale / 100
+    return (c + 125) / 250 * 250
 }
-local function rate() { return (store().econ + 5) * 2 }   // percent per turn on a share or a loan
+local function rate() { return (store().econ + 5) * 2 * CFG.billScale / 100 }   // percent per turn on a share or a loan (scaled like the bill)
 
 // ---------------------------------------------------------------- economy
 // 2026-12-09 tuning (first launch: three sector crises in three turns): no sector
@@ -407,8 +409,8 @@ local function treasuryStep(f) {
     local dc = defenceCost(s.usage, s.defence)
     local interest = s.loans * CFG.loan * rate() / 100
     local returns = s.shares * CFG.share * rate() / 100
-    bill.settlements <- sc * inf
-    bill.field <- fc[0] * inf
+    bill.settlements <- sc * inf * CFG.billScale / 100
+    bill.field <- fc[0] * inf * CFG.billScale / 100
     bill.armiesOut <- fc[1]
     bill.agentsOut <- fc[2]
     bill.defence <- dc
@@ -418,6 +420,7 @@ local function treasuryStep(f) {
     bill.total <- returns - bill.settlements - bill.field - dc - interest
     addMoney(f, bill.total)
     s.bill = bill
+    log("bill " + bill.total + " (settlements -" + bill.settlements + ", field -" + bill.field + ", defence -" + dc + ", interest -" + interest + ", returns +" + returns + ")")
     // total loss of the depot: 5%, 10% in a boom or a depression
     if (s.shares > 0 && rnd(s.econ >= 4 || s.econ <= -4 ? 10 : 5)) {
         news("Your banker has fled with the whole depot of " + (s.shares * CFG.share) + " florins.", true, "Total loss of your depot!")
