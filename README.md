@@ -68,6 +68,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `starting_access.nut` | `dlva_access.nut` |
 | `armies_at_home_and_veteran_names.nut` | `dlva_host.nut` |
 | `court_heir_and_council.nut` | `dlva_court.nut` |
+| `world_annals.nut` | `dlva_annals.nut` |
 | `ruler_campaigns.nut` | `dlva_lives.nut` |
 | `court_favour.nut` | `dlva_favour.nut` |
 | `ai_solvency.nut` | `dlva_solvency.nut` |
@@ -203,6 +204,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `court_heir_and_council.nut` | Choose your heir, win over the lords or pardon the towns, and hear of new rulers abroad. | not yet (written 14 Dec) |
 | `armies_at_home_and_veteran_names.nut` | Field armies in their own land slowly refill their ranks for pay, for every realm, and veteran regiments earn a name. | not yet (written 14 Dec) |
 | `ruler_campaigns.nut` | A great ruler of the start must live to see his campaign done (the "Alexander lives" idea): hold the listed places by a year while he rules. | not yet (written 15 Dec) |
+| `world_annals.nut` | A dated year-book, 1180 to 1300, with map tests and a notice cap. | not yet (written 15 Dec) |
 
 ### UI
 
@@ -270,6 +272,7 @@ It does not mean every feature was played through. The templates themselves, wit
 - Fixed: `prestige_victories.nut`, `realm_economy_bb_systems.nut`, `formable_nations.nut`, `colonies_and_revolts.nut` and `military_orders_events.nut`
   log what the console answers instead of taking it for success, and read positions from `tileX`/`tileY` (untested in game).
 - `technology_spread.nut` now sets one event counter per realm and technique, so building files can gate recruit lines on it (untested in game).
+- New: `world_annals.nut` (untested in game).
 - New: `court_favour.nut` and `ruler_campaigns.nut`; `00_panel_kit.nut` narrows page buttons when a panel has five or more pages (untested in game).
 - New: `ai_solvency.nut` (untested in game).
 - New: `take_up_another_crown.nut`; `02_options.nut` has its switch `crown_offers` (untested in game).
