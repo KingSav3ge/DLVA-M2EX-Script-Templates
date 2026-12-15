@@ -3,10 +3,10 @@
 // Category: ai behaviour
 //
 // WHAT IT DOES
-//   Sends one strong idle AI army at a weak neighbouring rebel town, and the nearest idle army against rebels in its own land. Starts in dry run: it only logs.
+//   Sends one strong idle AI army at a weak neighbouring rebel town, and the nearest idle army against rebels in its own land. DATA.start_dry chooses dry run (log only) or live; at most one order per faction per turn and DATA.max_orders a round.
 //
 // NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026, run only in a mock. Least certain: whether the engine AI redirects an army after Army.besiegeSettlement or Army.attackArmy. No live order has ever been given.
+//   Written on 14 Dec 2026 and revised on 15 Dec, run only in a mock. Least certain: whether the engine AI redirects an army after Army.besiegeSettlement or Army.attackArmy. No live order has ever been given.
 //
 // CHANGE THESE FOR YOUR MOD
 //   DATA: rebels, skip_resource, ratio, max_tiles, chance. ruler_state names a global function(faction name) returning a table; ruler_field is the key with the ruler type. Without one, chance_default is used.
@@ -26,7 +26,8 @@
 // ============================================================================
 // DLVA rebel push - an AI realm sends one strong, idle field army at a weak rebel town next door,
 // and sends its nearest idle army against rebels in its own land.
-// Starts in DRY RUN: it logs what it would do and gives no order at all.
+// DATA.start_dry sets how it starts: true = dry run (logs what it would do, gives no order), false = live.
+// sq ::dlva_rebelpush_dry(true) is the off switch at any time; (false) turns it back on.
 //
 // At an AI faction's turn start:
 //   1. The ruler's temperament (ai_personalities) sets the chance that he looks for a rebel town this turn.
@@ -35,6 +36,8 @@
 //   3. Target: the weakest rebel town in a region that borders one of the faction's own, within DATA.max_tiles,
 //      not besieged, not marked wasteland. The army needs DATA.ratio times the garrison's strength.
 //   4. One push at a time, then DATA.cooldown turns of rest. Large realms push less often.
+//   5. At most one order per faction per turn (help or push), and at most DATA.max_orders live orders in one round.
+//      Only armies outside every town and fort are used, so no garrison is ever drawn down.
 // Help comes first: when rebels besiege one of its towns, or stand in its land, the nearest idle army strong
 // enough answers. There is no roll for this, and an army that answers does not also push.
 // Live, the orders are Army.attackArmy(rebels) for help and, for a push, Army.besiegeSettlement(town, false) after
@@ -52,6 +55,8 @@ local function say(m) { println(PREFIX + m) }
 
 local DATA = {
     rebels = "slave"
+    start_dry = true      // true: log only until you switch it on; DLVA ships false (live)
+    max_orders = 20       // live orders per round, all factions together
     skip_resource = "wasteland"
     ruler_state = "dlva_reigns_state"
     ruler_field = "temp"
@@ -70,7 +75,7 @@ local DATA = {
     }
 }
 
-local p = { dry = true, warned = {}, push = {}, rest = {}, stats = {}, told = {} }
+local p = { dry = DATA.start_dry != false, warned = {}, push = {}, rest = {}, stats = {}, told = {}, round = null, orders = 0 }
 
 local function warn_once(k, m) { if (k in p.warned) return; p.warned[k] <- true; say(m) }
 local function get(o, k) {
@@ -142,6 +147,7 @@ local function rebel_neighbours(f, towns) {
 }
 local function usable(a) {
     if (a.units < DATA.min_units || a.strength <= 0) return false
+    if (get(a.army, "inSettlement") != null || get(a.army, "inFort") != null) return false   // never a garrison
     local rec = get(a.character, "record")
     if (truthy(get(rec, "isLeader")) || truthy(get(rec, "isHeir"))) return false
     return !truthy(get(a.character, "isCrusading"))
@@ -171,12 +177,19 @@ local function describe(nm, a, t, d) {
     return nm + " " + a.name + " (" + a.units + " units) -> " + t.name + " (garrison " + t.units + " units strength " + t.strength +
            ", our strength " + a.strength + ", " + d + " tiles)"
 }
-// live only
+// live only: the round's order budget (DATA.max_orders)
+local function budget(turn) {
+    if (p.round != turn) { p.round = turn; p.orders = 0 }
+    if (p.orders >= DATA.max_orders) { count("round budget spent"); return false }
+    return true
+}
+local function spent() { p.orders++ }
 local function order(nm, a, t, d) {
     local ok = false
     try { ok = a.army.canBesiege(t.s) == true } catch (e) { warn_once("can", "canBesiege failed: " + e); return false }
     if (!ok) { count("engine refused"); say("REFUSED canBesiege " + describe(nm, a, t, d)); return false }
     try { ok = a.army.besiegeSettlement(t.s, false) == true } catch (e) { warn_once("bes", "besiegeSettlement failed: " + e); return false }
+    spent()
     say((ok ? "PUSH " : "REFUSED order ") + describe(nm, a, t, d))
     count(ok ? "ordered" : "engine refused")
     return ok
@@ -196,6 +209,7 @@ local function follow(f, nm, turn, scan) {
     local g = get(s, "army")
     local t = { id = pu.id, s = s, name = pu.town, units = whole(get(g, "unitCount")), strength = whole(get(g, "strength")), x = whole(get(s, "tileX")), y = whole(get(s, "tileY")) }
     if (a.strength < t.strength * DATA.ratio) { say("GAVE UP " + nm + ": " + pu.town + " is now too strong"); count("given up"); stop_push(nm, turn); return }
+    if (!budget(turn)) return
     if (!order(nm, a, t, far(a.x, a.y, t.x, t.y))) stop_push(nm, turn)
 }
 
@@ -240,8 +254,10 @@ local function help(f, nm, towns, turn, scan) {
         if (!(key in p.told) || turn >= p.told[key]) { p.told[key] <- turn + DATA.cooldown; say("DRY help " + text); count("dry help") }
         return true
     }
+    if (!budget(turn)) return true
     local ok = 0
     try { ok = whole(best.army.attackArmy(top.a)) } catch (e) { warn_once("att", "attackArmy failed: " + e); return false }
+    spent()
     say((ok == 1 ? "HELP " : "REFUSED help ") + text)
     count(ok == 1 ? "help ordered" : "engine refused")
     return ok == 1
@@ -274,6 +290,7 @@ local function on_turn(f) {
         p.rest[nm] <- turn + DATA.cooldown
         return
     }
+    if (!budget(turn)) return
     if (order(nm, a, hit.t, hit.d)) p.push[nm] <- { id = hit.t.id, town = hit.t.name, army = a.name, turn = turn, siege = false }
     else p.rest[nm] <- turn + DATA.cooldown
 }
@@ -300,4 +317,4 @@ getroottable().dlva_rebelpush_list <- function() {
     say(getroottable().dlva_rebelpush_stats())
     foreach (nm, x in p.push) if (x != null) say(nm + ": " + x.army + " -> " + x.town + " since T" + x.turn)
 }
-say("module loaded (v1): dry run " + (p.dry ? "on" : "off") + ", ratio " + DATA.ratio + ", reach " + DATA.max_tiles + " tiles")
+say("module loaded (v2): dry run " + (p.dry ? "on" : "off") + ", ratio " + DATA.ratio + ", help ratio " + DATA.help_ratio + ", reach " + DATA.max_tiles + " tiles, " + DATA.max_orders + " orders a round")

@@ -245,6 +245,7 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **15 December 2026**
 
+- `ai_rebel_push.nut`: order caps, garrison and leader/heir/crusade skips, 1.5x/1.2x strength ratios and a 4-turn rest (not yet seen in game).
 - **15 Dec 2026, realm bill timescale:** `realm_economy_bb_systems` charged BB's per-turn bill (settlement, field and defence costs) at full rate on a 4-turn year,
   so the player paid twice what BB intended and the finance screen never showed it. New `CFG.billScale` (100 on a 2-turn year, 50 on 4) scales the bill
   and the share/loan rate; the bill is logged every turn as `[REALM] bill ...`.
