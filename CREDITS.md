@@ -15,8 +15,10 @@ personal credit owed or desired."
   art or data was copied.
 - **Stainless Steel**: the idea that famous people join a court, behind `great_people`. The people, text, rules and
   code are DLVA's own; nothing was copied.
-- **A World in Total War**: its per-turn AI timing gave the idea for the timing in `ai_activity_log`; no code was
-  reused.
+- **A World in Total War**: its paintings of natural wonders prompted `natural_wonders`, and its per-turn AI timing gave
+  the idea for the timing in `ai_activity_log`. No code was reused and none of its paintings are included.
+- **Bellum Crucis 7** (MTW Italia team): the idea of dynastic houses behind `noble_houses`. The houses, text, rules
+  and code are our own; nothing was copied.
 - **Divide and Conquer** (EUR): ideas only, behind `ai_rebel_push`, `ai_siege_and_invasion_watch` and the AI activity
   log. No code, text or names were copied.
 - **Crusader Kings III** and **Europa Universalis V**: read-only references for 1180 history, cultures,

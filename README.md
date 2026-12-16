@@ -16,6 +16,12 @@ Every template keeps the working logic and structure of the installed DLVA file.
 - One bug fix while templating: `local_unit_names.nut` called `.find()` on strings (always throws in
   Quirrel); it now uses `.indexof()`.
 
+**Universal rebuilds (16 Dec 2026).** Scripts that were written around DLVA's own campaign are being rebuilt so that
+their engine code names no faction, region, date or person. Everything they know sits in a `MODDER DATA` block at
+the top of the file, filled with examples from the stock Medieval II 1080 campaign (stock factions, regions,
+faiths, cultures and units). Swap in your own rows and the script works for your mod. These files say
+"universal version" in their TEMPLATE block.
+
 The modules are **not a drop-in mod**: with the data cut they will run but do little until you fill the tables
 for your own factions and regions. They are meant to be read, copied and adapted.
 
@@ -67,6 +73,12 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `take_up_another_crown.nut` | `dlva_switch.nut` |
 | `realm_ledger.nut` | `dlva_ledger.nut` |
 | `02_options.nut` | `dlva_02_options.nut` |
+| `03_customs_engine.nut` | new (runs the faith and culture books below) |
+| `faith_yearly_practices.nut` | `dlva_faith_ways.nut` (rebuilt as data) |
+| `culture_mechanics.nut` | `dlva_cultures.nut` (rebuilt as data) |
+| `military_orders_events.nut` | `dlva_orders.nut` (rebuilt as data) |
+| `noble_houses.nut` | `dlva_houses.nut` |
+| `natural_wonders.nut` | `dlva_wonders.nut` |
 | `faction_revival.nut` | `dlva_revival.nut` |
 | `civil_wars_and_pretenders.nut` | `dlva_pretenders.nut` |
 | `unit_upgrades.nut` | `dlva_upgrades.nut` |
@@ -85,7 +97,8 @@ files still use DLVA's names; rename those to your own along with the file.
 1. Copy the `.nut` into `<Medieval II Total War>\script\modules\` (the game root; the stock
    `script\main.nut` requires every file there on the first campaign map or battle frame, under every mod).
 2. Keep a mod gate in the file (most check `::game.modName()` or a faction only your mod has).
-3. Copy what it depends on: anything using `::dlvaInc` needs `01_event_engine.nut`; anything using
+3. Copy what it depends on: anything using `::dlvaInc` needs `01_event_engine.nut`; anything using `::dlvaCustoms`
+   needs `03_customs_engine.nut`; anything using
    `::dlvaUI` needs `00_panel_kit.nut` **and** `script/ui/panel_kit_renderer.nut`, plus
    `hud.keepScene(true)` in `ui/main.nut` (see `docs/ui_main_patch.md`).
 4. Start a campaign, open the console and run the module's probe, e.g. `sq ::dlva_purse_probe()`. Read
@@ -110,6 +123,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | --- | --- | --- |
 | `00_panel_kit.nut` | Immediate-mode panel kit (::dlvaUI) rebuilt on the daRg overlay after M2EX dropped ::UI. Launcher strip of medallion buttons, one window at a time, tabs, bars, wrapped text, tooltips, wheel scroll. Screens call kit.register({id,title,tip,icon,order,draw=function(area){...}}). | yes |
 | `01_event_engine.nut` | Shared services for event modules: engine-clock quarters, once-per-save receipts, an accept/decline card queue (one player card at a time, AI answers at once), a chronicle, news routing and promises with due dates. | yes |
+| `03_customs_engine.nut` | Universal rules engine for customs of a faith or culture: other modules hand it a book of data (when, needs, cost, effects, outcomes) and it runs every faction each turn, raises cards and draws a panel page with the player's buttons. Every key is documented at its top. | not yet (written 16 Dec) |
 
 ### AI
 
@@ -145,12 +159,15 @@ It does not mean every feature was played through. The templates themselves, wit
 
 | File | What it does | Seen loading in game |
 | --- | --- | --- |
+| `faith_yearly_practices.nut` | Universal. Yearly practices per faith as a book for `03_customs_engine`: pilgrimage, endowed monasteries and waqfs, sacred groves, a sacrifice that blesses the generals, persecution and shelter. Stock faiths as examples, more kinds (loans, omens, missions) in comments. | not yet (rebuilt 16 Dec) |
+| `military_orders_events.nut` | Universal. Dated, conditional events for military orders (founding, dissolution, a lost homeland, an order faction granted a town) that set event counters; all from an EVENTS table. Examples: Hospitallers, Templars, Teutonic Knights, Sword Brethren on the stock map. | not yet (rebuilt 16 Dec) |
 | `faith_leaders_and_holy_wars.nut` | Faith leaders, favour (0-10) and scripted holy wars for faiths the engine leaves out (the engine only has Pope/crusade for catholic and jihad for islam), elected councils voting by priest piety, and a Faiths screen. | yes |
 
 ### Culture
 
 | File | What it does | Seen loading in game |
 | --- | --- | --- |
+| `culture_mechanics.nut` | Universal. "Ways of Your People" as a book for `03_customs_engine`: tournaments, charters and merchant fleets, boyars, the imperial court and gold diplomacy, slave soldiers and land grants, tribute and the New Fire, for the six stock cultures. More kinds (tribute demands, kin wars, caravans) in comments. | not yet (rebuilt 16 Dec) |
 | `regional_cultures.nut` | Regional cultures on top of faction cultures: per-region culture tags, ethos/traditions (applied as EDB effects gated on hidden resources), a cultural regiment, and culture-clash unrest for foreign rulers. Has a panel page. | yes |
 
 ### Characters, offices and titles
@@ -162,6 +179,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `provincial_great_offices.nut` | Great provincial offices (Duke of X, Strategos of Y) held for the faction that holds the key city, given to the lord governing it, named by culture group. | yes |
 | `great_people.nut` | Historical scholars, builders, poets, captains and others seek a patron in their own lifetimes. A ruler takes them in for a price and a pension; they leave a court in debt, and leave a legacy at death. | loads (14 Dec); features not yet seen |
 | `succession_guard.nut` | Names an heir when a faction has none, and crowns the best living lord when it has no living leader, so a realm does not fall while a grown lord is left. Raises a young kinsman when an ageing leader has nobody to follow him. | yes: crowned a leader and named heirs (14 Dec); the young kinsman not yet |
+| `noble_houses.nut` | Universal. House traits for ruling families: kin hold the house, the ruler's house is the Ruling House, a new dynasty can take over by date; also sets event counters on calendar years. Stock 1080 houses as examples. | not yet (rebuilt 16 Dec) |
 | `settlement_lordships.nut` | A lordship ancillary per settlement given to its governor, renamed by culture/faith/size (Count of Paris, Emir of Aleppo); ruler and heir titles follow succession; raises ancillary limit. | yes |
 
 ### Names
@@ -177,6 +195,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | --- | --- | --- |
 | `colonies_and_revolts.nut` | Colony / breakaway chain using dormant faction slots (dead_until_resurrected): when a crown holds enough of a zone, hand the slot those settlements, make it a client (vassal), raise an army, rename it; later revolts turn the slot against its crown and defect local generals. | yes |
 | `formable_nations.nut` | Formable nations as scripted unions (M2EX cannot create factions): when a faction holds every required region group, it is renamed in place (re-applied every load), juniors hand over their last towns, treasury grant, event counter formed_<id>. | yes |
+| `natural_wonders.nut` | Universal. The first time one of your family stands at a wonder (by region, settlement, tile or trait) the court hears of it, with a picture and an optional trait. Stock-map wonders as examples. | not yet (rebuilt 16 Dec) |
 | `dated_disasters.nut` | Dated localized disasters (example: an earthquake) with a rising per-quarter chance over a window, reload-safe saved rolls, damage by exposure tier, and a paid repair card. | yes |
 | `technology_spread.nut` | Faction-by-faction technology spread: per-round rolls boosted by homeland, neighbours, war, ports, required buildings; learning a tech grants units per faction (UnitType.setOwnership) and retires others; optional ocean attrition, contact, virgin-soil epidemics, colonial AI. | yes; the ownership read-back too (14 Dec) |
 | `inventions_charters_envoys.nut` | Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters, refugees, foreign delegations. | yes |
@@ -237,6 +256,9 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **16 December 2026**
 
+- Universal rebuilds, batch 1: `military_orders_events`, `noble_houses`, `natural_wonders`, `faith_yearly_practices` and
+  `culture_mechanics` are back as universal versions, with stock Medieval II examples in a `MODDER DATA` block. The faith and
+  culture scripts are now data books for the new `03_customs_engine.nut`. Checked by the tools in `tools/`; not yet run in game.
 - Removed 17 scripts tied to DLVA's own campaign (its dated events, opening book, cultures, faith practices, orders, houses, wonders and BB realm systems). Only universal scripts are kept here; older entries below may still name them.
 - New: `scripted_rising_asen.nut`, a dated rising that wakes a dormant faction (Bulgaria, 1185) (not yet seen in game).
 
