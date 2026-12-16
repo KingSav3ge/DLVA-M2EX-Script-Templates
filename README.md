@@ -84,6 +84,12 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `ruler_campaigns.nut` | `dlva_lives.nut` |
 | `starting_access.nut` | `dlva_access.nut` |
 | `siege_reserves.nut` | `dlva_building_reserve_pilot.nut` (rebuilt for every town) |
+| `scripted_risings.nut` | `dlva_asen.nut` (rebuilt as data; was `scripted_rising_asen.nut` here) |
+| `union_offers.nut` | `dlva_baptism.nut` (rebuilt as data; was `union_of_krewo.nut` here) |
+| `story_events.nut` | `dlva_stories.nut` (rebuilt as data) |
+| `opening_book.nut` | `dlva_prologue.nut` |
+| `homeland_goals.nut` | `dlva_community_homelands.nut` (was `community_homeland_goals.nut` here) |
+| `faith_waves.nut` | `dlva_missions.nut` (was `reformation_and_missions.nut` here) |
 | `faction_revival.nut` | `dlva_revival.nut` |
 | `civil_wars_and_pretenders.nut` | `dlva_pretenders.nut` |
 | `unit_upgrades.nut` | `dlva_upgrades.nut` |
@@ -158,6 +164,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `court_favour.nut` | Great lords stand high or low with the crown (a Senate stand-in): war service, loyalty, gifts and the court's requests move the score; it moves loyalty and other scripts can read it. | not yet (written 15 Dec) |
 | `vassal_annexation.nut` | A lord can take a long-loyal vassal into his own realm: years of homage, its trust and its size decide, its lords may refuse; AI lords take in small vassals now and then. | not yet (written 16 Dec) |
 | `goods_of_the_land.nut` | Trade goods do something for the town that works them: fish speeds growth, wine eases unrest, luxuries and cloth pay dues, a working gold or silver mine strikes coin. | not yet (written 16 Dec) |
+| `homeland_goals.nut` | Universal. Small or remote realms earn a seasonal return and a one-time goal for keeping their home town: working buildings, a garrison, a reserve in the treasury, trade with a partner. Examples: Venice, Egypt, Byzantium. | not yet (rebuilt 16 Dec) |
 | `waymarks_and_refitting.nut` | Mountain passes, pilgrim roads and faith marches as hidden region resources for buildings; dated works by event counter; frontier posts show the land around; worn units refit at home way stations. | as in the DLVA build |
 
 ### Faith
@@ -166,6 +173,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | --- | --- | --- |
 | `faith_yearly_practices.nut` | Universal. Yearly practices per faith as a book for `03_customs_engine`: pilgrimage, endowed monasteries and waqfs, sacred groves, a sacrifice that blesses the generals, persecution and shelter. Stock faiths as examples, more kinds (loans, omens, missions) in comments. | not yet (rebuilt 16 Dec) |
 | `military_orders_events.nut` | Universal. Dated, conditional events for military orders (founding, dissolution, a lost homeland, an order faction granted a town) that set event counters; all from an EVENTS table. Examples: Hospitallers, Templars, Teutonic Knights, Sword Brethren on the stock map. | not yet (rebuilt 16 Dec) |
+| `faith_waves.nut` | Universal. Slow religious change: a faith spreads for some years through listed regions from a date or an event counter, AI realms may adopt it (the player by console); and missions turn towns held long enough toward their owner's faith, noting mixed ones. Examples: the Cathars, the Baltic missions. | not yet (rebuilt 16 Dec) |
 | `faith_leaders_and_holy_wars.nut` | Faith leaders, favour (0-10) and scripted holy wars for faiths the engine leaves out (the engine only has Pope/crusade for catholic and jihad for islam), elected councils voting by priest piety, and a Faiths screen. | yes |
 
 ### Culture
@@ -206,6 +214,9 @@ It does not mean every feature was played through. The templates themselves, wit
 | `ruler_campaigns.nut` | Universal. A great ruler of the start must hold named regions (or a number of towns) by a year while he lives and rules; success pays and can set counters. Examples: Alfonso, Alexius, William on the stock map. | not yet (rebuilt 16 Dec) |
 | `starting_access.nut` | Universal. Open borders on the first turn between vassals and lords, listed pacts and (optionally) allies; never revokes anything. | not yet (rebuilt 16 Dec) |
 | `siege_reserves.nut` | Universal. A besieged town's barracks and ranges call out reserves by building level, only units its owner may field, disbanded after the siege. Stock chains and units as examples; starts in dry run. | not yet (rebuilt 16 Dec) |
+| `scripted_risings.nut` | Universal. A landless realm rises on a date in a named town: the town passes, a leader and a second commander take the field, war on the old lord, peace with friends; undone if anything fails. The example (the Asen brothers) needs a mod with that realm. | not yet (rebuilt 16 Dec) |
+| `union_offers.nut` | Universal. Timed offers between two realms in a window: propose and answer by card or AI rule, a second offer after a refusal, terms that ally, pay, set counters or change the receiver's faith. Example: the Golden Bull (Byzantium and Venice); a Krewo-style union in comments. | not yet (rebuilt 16 Dec) |
+| `story_events.nut` | Universal. Dated stories that test the map, as news or two-answer cards, run from a list of effects (money, unrest, troops, rebels, war, faith shifts, follow-ups, coin tosses); plus crusade calls, news when great cities change faith, and milestones. Original 1080 examples. | not yet (rebuilt 16 Dec) |
 | `dated_disasters.nut` | Dated localized disasters (example: an earthquake) with a rising per-quarter chance over a window, reload-safe saved rolls, damage by exposure tier, and a paid repair card. | yes |
 | `technology_spread.nut` | Faction-by-faction technology spread: per-round rolls boosted by homeland, neighbours, war, ports, required buildings; learning a tech grants units per faction (UnitType.setOwnership) and retires others; optional ocean attrition, contact, virgin-soil epidemics, colonial AI. | yes; the ownership read-back too (14 Dec) |
 | `inventions_charters_envoys.nut` | Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters, refugees, foreign delegations. | yes |
@@ -228,6 +239,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `docs/ui_main_patch.md` | The three changes DLVA made to the stock `ui/main.nut` (keepScene, labels on the campaign map, Labels Redone hook). |
 | `02_options.nut` | Switches for optional scripts, saved with the campaign, on one panel page. Other scripts ask ::dlvaOptionOn("id"). | not yet (written 14 Dec) |
 | `minimap_zoom_on_load.nut` | Presses the minimap's own zoom-in button once when the campaign map loads. | not yet (written 14 Dec) |
+| `opening_book.nut` | Universal. A short book that opens once on the first turn of a new campaign: chapters on the world at the start (some only for chosen realms), and a notes page other modules can fill. Shown as scrolls without the panel kit. 1080 example text. | not yet (rebuilt 16 Dec) |
 | `realm_ledger.nut` | A sortable table of every town and a treasury page with this turn and last turn. Read-only. | not yet (written 14 Dec) |
 
 ### Campaign script and data files
@@ -266,6 +278,9 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **16 December 2026**
 
+- Universal rebuilds, batch 3: `scripted_risings`, `union_offers`, `story_events`, `opening_book`, `homeland_goals` and
+  `faith_waves` replace the Asen rising, the Krewo compact, the stories, the prologue, the community homelands and the
+  Reformation/missions scripts. All six read their data from a `MODDER DATA` block. That completes the 16 rebuilds.
 - Universal rebuilds, batch 2: `world_annals`, `historical_turning_points`, `ruler_campaigns`, `starting_access` and
   `siege_reserves` (was the two-town building-reserve pilot) are back as universal versions with stock examples.
 - Universal rebuilds, batch 1: `military_orders_events`, `noble_houses`, `natural_wonders`, `faith_yearly_practices` and

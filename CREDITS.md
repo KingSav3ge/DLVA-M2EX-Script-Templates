@@ -25,6 +25,11 @@ personal credit owed or desired."
   traditions and regions used in DLVA's data (not included in these templates).
 - `local_unit_names.nut` follows the pattern of M2EX's shipped `modules/recruit_order.nut`.
 - `siege_reserves.nut` is built on a building-reserve pilot written by Codex for DLVA.
+- `homeland_goals.nut` is built on the community homeland objectives written by Codex for DLVA.
+- **Medieval II: Kingdoms** (Teutonic campaign): the pattern of a timed offer that the AI accepts most of the time,
+  with a second offer after a refusal, behind `union_offers`. Ideas only; no script or text was copied.
+- **Broken Crescent (BCBuff)**: DLVA's dated stories took ideas and dates from it. The universal `story_events`
+  keeps none of them: its engine and its 1080 examples are new, and no BCBuff text, script or pictures are included.
 
 ## Not included
 
