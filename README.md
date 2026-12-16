@@ -78,6 +78,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `realm_ledger.nut` | `dlva_ledger.nut` |
 | `02_options.nut` | `dlva_02_options.nut` |
 | `faction_revival.nut` | `dlva_revival.nut` |
+| `civil_wars_and_pretenders.nut` | `dlva_pretenders.nut` |
 | `unit_upgrades.nut` | `dlva_upgrades.nut` |
 | `unions_by_agreement.nut` | `dlva_unions.nut` |
 | `realm_tidings_and_last_stands.nut` | `dlva_tidings.nut` |
@@ -203,6 +204,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `technology_spread.nut` | Faction-by-faction technology spread: per-round rolls boosted by homeland, neighbours, war, ports, required buildings; learning a tech grants units per faction (UnitType.setOwnership) and retires others; optional ocean attrition, contact, virgin-soil epidemics, colonial AI. | yes; the ownership read-back too (14 Dec) |
 | `inventions_charters_envoys.nut` | Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters, refugees, foreign delegations. | yes |
 | `prestige_victories.nut` | Prestige victories on top of descr_win_conditions (the engine has no scripted 'you win'): hegemony share of a macro-region, holy cities, faith leadership, trade hubs, imperial crowns, endurance; paid once, trait on the leader, panel. | yes |
+| `civil_wars_and_pretenders.nut` | A disloyal general with a large army rises against his ruler in a borrowed dormant faction slot of the same faith, taking his army and disloyal governors' towns; the player is offered a buy-off card first. He wins the crown on taking the capital, is crushed with no towns, or splits the realm after ten years. Edit `SLOTS` for your own dormant slots. | not yet seen in game |
 | `faction_revival.nut` | Brings a fallen faction back once: the player restores it as an ally from its old capital, or it rises by itself in a restless town. | loads (14 Dec); features not yet seen |
 | `unions_by_agreement.nut` | Long-standing allies of one faith join their crowns by treaty. Towns, garrisons and lords pass over, and the realm may take a new name. | loads (14 Dec); features not yet seen |
 | `realm_tidings_and_last_stands.nut` | News when a neighbour or ally rises, declines, or has its capital besieged or lost. A beaten AI realm makes one last stand. | loads (14 Dec); features not yet seen |
@@ -259,6 +261,7 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **15 December 2026**
 
+- New: `civil_wars_and_pretenders.nut`, civil wars and pretenders on dormant faction slots, with a buy-off card for the player and a `civil_wars` option (not yet seen in game).
 - New: `noble_houses.nut`, ruling-family house traits and calendar-year event counters (not yet seen in game).
 - **15 Dec 2026, faith schisms and a shared view:** `faith_leaders_and_holy_wars` adds antipopes and disputed council elections,
   and `::dlvaFaithsApi` (holy cities, leaders, schisms, and an `onHolyCity(fn)` callback when a holy city changes hands) for other modules. Not yet seen in game.
