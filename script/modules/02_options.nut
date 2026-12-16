@@ -39,7 +39,12 @@ local OPTIONS = [
     ["refill", "Armies refill in their own land", "Once a season, field armies at home regain a few men at the normal price. This holds for every realm."],
     ["honours", "Veteran regiments earn names", "A regiment of yours with six chevrons and no name is named after the region it stands in."],
     ["last_stands", "Last stands", "An AI realm that has lost most of its land raises its remaining men once."],
-    ["crown_offers", "Offers of a new crown", "When a realm returns, forms or rises, you are asked whether to rule it instead."]
+    ["crown_offers", "Offers of a new crown", "When a realm returns, forms or rises, you are asked whether to rule it instead."],
+    ["ambitions", "Ambitions of the crown", "Goals for your realm drawn from its history, each rewarded once. See Ambitions under Realm."],
+    ["ai_annex", "Other realms annex their vassals", "An AI lord may take in a small vassal that has served it for many years."],
+    ["goods", "Goods of the land", "Fish, wine, luxuries, cloth and mints give their towns more than trade. See Goods under Ledger."],
+    ["annals", "Annals of the world", "A notice for the great events of each year and for those touching your realm. Switched off, they still go to the chronicle."],
+    ["civil_wars", "Civil wars", "A disloyal lord with a large army may rise against his ruler and claim the crown, in your realm too. You are offered the chance to buy him off first."]
 ]
 local function I() { return ::dlvaInc }
 local function log(m) { try { println("[OPTIONS] " + m) } catch (e) {} }
@@ -55,12 +60,16 @@ local function draw(a) {
     local k = ::dlvaUI.kit, y = a.y
     k.label("These switches are saved with this campaign and take effect at once.", a.x, y, a.w, 26, 15, k.C.muted, -1)
     y += 38
-    foreach (o in OPTIONS) {
+    // 12-15: the list scrolls once it is taller than the page.
+    local h = a.y + a.h - y, first = OPTIONS.len() * 58 > h ? k.scrolled("options", a.x, y, a.w, h, OPTIONS.len(), 58) : 0
+    for (local n = first; n < OPTIONS.len() && (n - first + 1) * 58 <= h; n++) {
+        local o = OPTIONS[n]
         local on = ::dlvaOptionOn(o[0]), id = o[0]
-        k.card(a.x, y, a.w, 54)
+        k.card(a.x, y, a.w - (first > 0 || OPTIONS.len() * 58 > h ? 36 : 0), 54)
         k.text(o[1], a.x + 16, y + 7, 17, on ? k.C.gold : k.C.muted)
-        k.label(o[2], a.x + 16, y + 29, a.w - 160, 22, 14, k.C.body, -1)
-        if (k.button(on ? "On" : "Off", a.x + a.w - 126, y + 10, 110, 34, true, on ? "Press to switch it off" : "Press to switch it on", on, "opt" + id))
+        local bx = a.x + a.w - (OPTIONS.len() * 58 > h ? 162 : 126)
+        k.label(o[2], a.x + 16, y + 29, a.w - 196, 22, 14, k.C.body, -1)
+        if (k.button(on ? "On" : "Off", bx, y + 10, 110, 34, true, on ? "Press to switch it off" : "Press to switch it on", on, "opt" + id))
             k.pending.append(function() { flip(id) })
         y += 58
     }

@@ -28,6 +28,9 @@
 // Needs the event engine (::dlvaInc) and the panel kit (::dlvaUI.kit).
 //   Heir: any grown man of the ruling family can be named heir. The man passed over
 //   loses loyalty. The choice can be changed again after CFG.wait quarters.
+//   Abdication (12-16): a ruler of CFG.stepAge or more can step down for a grown heir.
+//   The heir is crowned at once; the old ruler lives on with the Retired trait and
+//   the realm gains a little calm. Once in CFG.stepWait quarters.
 //   Council: two acts, each with its own price and waiting time.
 //   Rulers: a notice when a neighbour or an ally has a new ruler.
 // Console: sq ::dlva_court_status()   Log: "[COURT]".
@@ -38,7 +41,9 @@ local CFG = {
     grown = 16,
     slight = 2,         // loyalty lost by the heir who is passed over
     feast = 250,        // florins for each lord at the council
-    pardon = 300        // florins for each restless town
+    pardon = 300,       // florins for each restless town
+    stepAge = 45,       // youngest ruler who may abdicate
+    stepWait = 40       // quarters between two abdications
 }
 local function I() { return ::dlvaInc }
 local function K() { return ::dlvaUI.kit }
@@ -66,6 +71,33 @@ local function waitLeft(f, act) {
     return n > 0 ? n : 0
 }
 local function spendTurn(f, act) { st().used[f.name + ":" + act] <- I().quarter() }
+
+// ---------------------------------------------------------------- abdication
+local function abdicateWhy(f) {
+    local r = f.leader, h = heirOf(f)
+    if (r == null || h == null) return "There is no heir to take the crown"
+    try { if (h.age < CFG.grown || !h.isAlive || h.isOffMap()) return "The heir is not ready to rule" } catch (e) { return "The heir is not ready to rule" }
+    if (r.age < CFG.stepAge) return "Only a ruler of " + CFG.stepAge + " or more may step down"
+    local s = st().used, key = f.name + ":abdicate"
+    if (key in s && s[key] + CFG.stepWait > I().quarter()) return "A crown changed hands by abdication lately"
+    return ""
+}
+local function abdicate(f) {
+    if (abdicateWhy(f) != "") return
+    local old = f.leader, h = heirOf(f)
+    local ok = false
+    try { ok = f.setLeader(h, true) } catch (e) { log("setLeader: " + e) }
+    if (!ok || !same(f.leader, h)) { view.note = "The crown could not be passed on."; view.good = false; log("setLeader had no effect"); return }
+    try { if (old.traitLevel("Not_Retired") > 0) old.removeTrait("Not_Retired") } catch (e) {}
+    try { old.addTrait("Retired", 1) } catch (e) { log("retire: " + e) }
+    try { local n = h.loyalty + 1; h.loyalty = n > 10 ? 10 : n } catch (e) {}
+    try { local c = f.capital; if (c != null) c.turmoil = c.turmoil > 2 ? c.turmoil - 2 : 0 } catch (e) {}
+    st().used[f.name + ":abdicate"] <- I().quarter()
+    cache = {}
+    view.note = fullName(old) + " has laid down the crown. " + fullName(h) + " now rules " + I().fname(f) + ", and the old ruler retires to his estates."; view.good = true
+    I().chronicle(view.note)
+    log(f.name + ": " + view.note)
+}
 
 // ---------------------------------------------------------------- the heir
 local function candidates(f) {
@@ -101,7 +133,13 @@ local function drawHeir(a) {
                      : "Naming another heir costs the man passed over " + CFG.slight + " loyalty. You can then choose again after " + CFG.wait + " seasons.",
         a.x, a.y + 30, a.w, 24, 14, k.C.muted, -1)
     if (view.note != "") k.label(view.note, a.x, a.y + 56, a.w, 24, 15, view.good ? k.C.good : k.C.warn, -1)
-    local top = a.y + 88, h = a.h - 88, rowH = 58
+    // abdication
+    local no = abdicateWhy(f)
+    k.card(a.x, a.y + 88, a.w, 62)
+    k.text("Step down for your heir", a.x + 16, a.y + 96, 17, k.C.gold)
+    k.text(no != "" ? no : "The heir is crowned now. The old ruler keeps his life and retires to his estates.", a.x + 16, a.y + 121, 14, no == "" ? k.C.body : k.C.muted)
+    if (k.button("Abdicate", a.x + a.w - 166, a.y + 100, 150, 38, no == "", "Pass the crown to your heir while you live", false, "abdicate")) k.pending.append(function() { abdicate(f) })
+    local top = a.y + 162, h = a.h - 162, rowH = 58
     if (list.len() == 0) { k.label("There is no grown man of the family to choose.", a.x, top, a.w, 28, 15, k.C.muted, -1); return }
     local first = k.scrolled("courtheirs", a.x, top, a.w, h, list.len(), rowH)
     for (local n = first; n < list.len() && (n - first + 1) * rowH <= h; n++) {

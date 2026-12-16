@@ -314,13 +314,16 @@ if (!("kit" in ::dlvaUI)) {
         K.label(("subtitle" in tab) ? tab.subtitle : "", x + 118, y + 72, w - 286, 22, 15, K.C.muted, -1)
         K.rule(x + 34, y + 101, w - 68)
         local pages = K.pages(tab.id)
+        // 12-16: up to three pages sit beside the title; more go in their own row under the rule,
+        // and the screen below moves down to make room.
+        local pageRow = pages.len() > 3, drop = pageRow ? 46 : 0
         if (pages.len() > 1) foreach (i, p in pages) {
-            local pbw = pages.len() > 4 ? 140 : 180      // five or more pages: narrower buttons, so they clear the title
-            local pid = p.id, bx2 = x + w - 142 - (pages.len() - i) * (pbw + 8)
-            if (K.button(("page" in p) ? p.page : p.title, bx2, y + 44, pbw, 34, true, p.tip, pid == tab.id, "page")) K.pending.append(function() { K.open = pid })
+            local pid = p.id, pbw = 180, bx2 = x + w - 142 - (pages.len() - i) * (pbw + 8), by2 = y + 44
+            if (pageRow) { pbw = (w - 68 - (pages.len() - 1) * 8) / pages.len(); if (pbw > 180) pbw = 180; bx2 = x + 34 + i * (pbw + 8); by2 = y + 110 }
+            if (K.button(("page" in p) ? p.page : p.title, bx2, by2, pbw, 34, true, p.tip, pid == tab.id, "page")) K.pending.append(function() { K.open = pid })
         }
         if (K.button("Close", x + w - 134, y + 44, 96, 34, true, "Return to the campaign map")) K.pending.append(function() { K.close() })
-        try { tab.draw({ x = x + 34, y = y + 123, w = w - 68, h = h - 157 }) }
+        try { tab.draw({ x = x + 34, y = y + 123 + drop, w = w - 68, h = h - 157 - drop }) }
         catch (e) {
             if (!(tab.id in U._errors)) { U._errors[tab.id] <- true; log(tab.id + " screen: " + e) }
             K.label("This screen could not load. Close it and try again.", x + 34, y + h - 38, w - 68, 22, 15, K.C.bad, -1)

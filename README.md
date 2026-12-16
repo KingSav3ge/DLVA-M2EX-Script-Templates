@@ -69,6 +69,9 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `starting_access.nut` | `dlva_access.nut` |
 | `armies_at_home_and_veteran_names.nut` | `dlva_host.nut` |
 | `court_heir_and_council.nut` | `dlva_court.nut` |
+| `goods_of_the_land.nut` | `dlva_goods.nut` |
+| `realm_ambitions.nut` | `dlva_ambitions.nut` |
+| `vassal_annexation.nut` | `dlva_annex.nut` |
 | `world_annals.nut` | `dlva_annals.nut` |
 | `holy_cities.nut` | `dlva_holy_cities.nut` |
 | `ruler_campaigns.nut` | `dlva_lives.nut` |
@@ -151,6 +154,8 @@ It does not mean every feature was played through. The templates themselves, wit
 | `unit_upgrades.nut` | Veterans standing in a town that can recruit the better unit are re-equipped for gold and chevrons. Regiments can be named. AI realms use the same rules. | loads (14 Dec); features not yet seen |
 | `take_up_another_crown.nut` | The player may leave the present realm and rule one that has returned, formed a nation or newly risen, from a panel page or an offer card. | not yet (written 15 Dec) |
 | `court_favour.nut` | Great lords stand high or low with the crown (a Senate stand-in): war service, loyalty, gifts and the court's requests move the score; it moves loyalty and other scripts can read it. | not yet (written 15 Dec) |
+| `vassal_annexation.nut` | A lord can take a long-loyal vassal into his own realm: years of homage, its trust and its size decide, its lords may refuse; AI lords take in small vassals now and then. | not yet (written 16 Dec) |
+| `goods_of_the_land.nut` | Trade goods do something for the town that works them: fish speeds growth, wine eases unrest, luxuries and cloth pay dues, a working gold or silver mine strikes coin. | not yet (written 16 Dec) |
 
 ### Faith
 
@@ -215,6 +220,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `ruler_campaigns.nut` | A great ruler of the start must live to see his campaign done (the "Alexander lives" idea): hold the listed places by a year while he rules. | not yet (written 15 Dec) |
 | `world_annals.nut` | A dated year-book, 1180 to 1300, with map tests and a notice cap. | not yet (written 15 Dec) |
 | `holy_cities.nut` | Piety, unrest and a call to win back a holy city when it changes hands. | not yet (written 15 Dec) |
+| `realm_ambitions.nut` | Mission-tree goals for the realm you play, built from each realm's own victory conditions: heartland, each claimed region, realm size, rivals, an ally, a full treasury, the great ambition. Rewards in florins and loyalty. | not yet (written 16 Dec) |
 
 ### UI
 
@@ -294,6 +300,7 @@ It does not mean every feature was played through. The templates themselves, wit
 - `technology_spread.nut` now sets one event counter per realm and technique, so building files can gate recruit lines on it (untested in game).
 - New: `holy_cities.nut` (untested in game).
 - New: `world_annals.nut` (untested in game).
+- New: `vassal_annexation.nut`, `realm_ambitions.nut` and `goods_of_the_land.nut`; abdication added to `court_heir_and_council.nut`; `00_panel_kit.nut` puts four or more page buttons in their own row (all untested in game).
 - New: `court_favour.nut` and `ruler_campaigns.nut`; `00_panel_kit.nut` narrows page buttons when a panel has five or more pages (untested in game).
 - New: `ai_solvency.nut` (untested in game).
 - New: `take_up_another_crown.nut`; `02_options.nut` has its switch `crown_offers` (untested in game).
