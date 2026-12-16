@@ -9,13 +9,13 @@
 //   in the field, and nudges an idle horde at the weakest town in reach.
 //
 // NOT YET TESTED IN GAME
-//   Written on 15 Dec 2026, run only in a mock. Least certain: whether Medieval II still runs the horde code end to end
+//   Written on 15 Dec 2026, updated 16 Dec (flag_units, top-up); run only in a mock. Least certain: whether Medieval II still runs the horde code end to end
 //   (the strings and the campaign_db <hordes> section are there), and what the engine does when the switch goes off
 //   while a faction is a horde.
 //
 // CHANGE THESE FOR YOUR MOD
-//   DATA: rebels (the rebel faction name), factions, exclude (slots another script borrows), spawn_age, units (unit types that may join a horde; each must be owned by a
-//   horde faction), horde sizes, max_rebirths, max_turns, nudge. start_dry true logs only.
+//   DATA: rebels (the rebel faction name), factions, exclude (slots another script borrows), spawn_age, units (unit types a horde army is topped up with), flag_units (types no
+//   settled faction owns; only these are flagged as horde units), horde sizes, max_rebirths, max_turns, nudge. start_dry true logs only.
 //   For a permanent switch you may also add can_horde and horde_* lines to descr_sm_factions; this script does not need them.
 //   Rename the dlva_ prefix and console names (::dlva_*) to your own.
 //
@@ -39,8 +39,11 @@
 //
 // What it does:
 //   1. On every campaign load it sets the descr_sm_factions horde switch (FactionRecord.canHorde) and the horde
-//      size for each faction in DATA.factions, and marks DATA.units as able to join a horde (UnitType.canHorde).
-//      The engine keeps none of this in the save, so it is set again on each load.
+//      size for each faction in DATA.factions. It marks as horde units (UnitType.canHorde) only DATA.flag_units:
+//      units that no faction outside DATA.factions owns. Flagging a unit that a settled faction (or the rebels) also
+//      owns makes the engine log one "[fatal] unit_db.cpp ... horde unit has been assigned to a non-hording faction"
+//      assert per owner, so shared units are never flagged. The engine keeps none of this in the save, so it is set
+//      again on each load. Horde composition otherwise comes from the engine (descr_sm_factions horde_unit lines).
 //   2. The engine does the rest: when such a faction loses its last settlement it turns into a horde
 //      (Faction.isHorde), its strategy AI picks a target region, and the horde settles when it takes a town.
 //   3. Limits: at most DATA.max_rebirths hordes per faction per campaign; a horde that has not settled after
@@ -49,6 +52,8 @@
 //   5. Spawn: if a faction turns horde with no led army in the field, one horde army is spawned once per horde at
 //      its last town (Faction.spawnArmy + Army.createUnit, DATA.horde.min_units units from DATA.units it owns) and its
 //      general made leader when the faction has none on the map. Factions in DATA.exclude are never made hordes.
+//      Top-up: once per horde, a horde army smaller than DATA.horde.min_units gets units from DATA.units it owns
+//      (Army.createUnit), so the horde keeps its size without flagging shared unit types.
 //   At load it warns when a horde faction has no living family member besides its leader (it may die anyway).
 //   4. Nudge: if a horde's main army has sat still for DATA.nudge.idle_turns turns, it is sent to besiege the
 //      weakest town in reach that it clearly outnumbers, rebels first - the same calls as the rebel push
@@ -88,6 +93,7 @@ local DATA = {
         max_tiles = 80
         max_orders = 6
     }
+    flag_units = []   // unit types no settled faction owns; only these are flagged as horde units
 }
 
 local NOT = {}
@@ -131,9 +137,9 @@ local function book() {
 }
 local function state(nm) {
     local b = book()
-    if (!(nm in b)) b[nm] <- { rebirths = 0, since = -1, horde = false, expired = false, spawned = -1, x = -1, y = -1, rid = -1 }
+    if (!(nm in b)) b[nm] <- { rebirths = 0, since = -1, horde = false, expired = false, spawned = -1, topped = -1, x = -1, y = -1, rid = -1 }
     local s = b[nm]
-    foreach (k in ["spawned", "x", "y", "rid"]) if (!(k in s)) s[k] <- -1   // older saves
+    foreach (k in ["spawned", "topped", "x", "y", "rid"]) if (!(k in s)) s[k] <- -1   // older saves
     return s
 }
 local function record_of(f) {
@@ -154,7 +160,7 @@ local function apply() {
     local c = camp()
     if (c == null) return
     local on = 0, off = 0
-    foreach (u in DATA.units) {
+    foreach (u in DATA.flag_units) {
         local t = null
         try { t = ::units.get(u) } catch (e) {}
         if (t == null) { warn_once("unit" + u, "unit type not found: " + u); continue }
@@ -179,7 +185,7 @@ local function apply() {
             off++
         }
     }
-    say((p.dry ? "dry run: " : "") + "horde switch on for " + on + " factions, off for " + off + ", " + DATA.units.len() + " horde unit types")
+    say((p.dry ? "dry run: " : "") + "horde switch on for " + on + " factions, off for " + off + ", " + DATA.flag_units.len() + " flagged horde unit types, " + DATA.units.len() + " top-up unit types")
 }
 
 // family members alive besides the leader, read from the records (wives and children are not family members)
@@ -227,6 +233,17 @@ local function a_name(f) {          // a name from the faction's own records, so
     }
     return null
 }
+local function owned_units(f) {
+    local own = [], id = get(f, "id")
+    foreach (u in DATA.units) { local t = null; try { t = ::units.get(u) } catch (e) {} try { if (t != null && t.hasOwnership(id)) own.append(u) } catch (e) {} }
+    return own
+}
+local function fill(army, own, made) {
+    for (local i = 0; own.len() > 0 && made < DATA.horde.min_units && i < DATA.horde.min_units * 2; i++) {
+        try { if (army.createUnit(own[i % own.len()], 1, 0, 0, -1) != null) made++ } catch (e) { warn_once("cu", "createUnit failed: " + e); break }
+    }
+    return made
+}
 local main_army = null
 local function spawn(f, nm, s, turn) {
     if (s.spawned == s.rebirths || s.x < 0) return
@@ -239,14 +256,20 @@ local function spawn(f, nm, s, turn) {
     local army = null
     try { army = f.spawnArmy(who[0], who[1], ctype, "", "", tile[0], tile[1], DATA.spawn_age, true, 0, guard, 1, 0, 0, -1) } catch (e) { say("SPAWN failed " + nm + ": " + e); return }
     if (army == null) { say("SPAWN failed " + nm + ": engine gave no army"); return }
-    local own = [], made = 1, id = get(f, "id")
-    foreach (u in DATA.units) { local t = null; try { t = ::units.get(u) } catch (e) {} try { if (t != null && t.hasOwnership(id)) own.append(u) } catch (e) {} }
-    for (local i = 0; own.len() > 0 && made < DATA.horde.min_units && i < DATA.horde.min_units * 2; i++) {
-        try { if (army.createUnit(own[i % own.len()], 1, 0, 0, -1) != null) made++ } catch (e) { warn_once("cu", "createUnit failed: " + e); break }
-    }
+    local made = fill(army, owned_units(f), 1)
     local lead = get(f, "leader")
     if (lead == null || get(lead, "character") == null) { try { f.setLeader(army.leader.record, true) } catch (e) { warn_once("lead", "setLeader failed: " + e) } }
     say("SPAWN " + nm + ": " + who[0] + " " + who[1] + " with " + made + " units at " + tile[0] + "," + tile[1] + " (T" + turn + ")")
+}
+
+local function top_up(f, nm, s, turn) {
+    if (s.topped == s.rebirths) return
+    local a = main_army(f)
+    if (a == null || a.units >= DATA.horde.min_units) return
+    s.topped = s.rebirths        // once per horde
+    if (p.dry) { say("DRY top-up " + nm + ": " + a.name + " has " + a.units + " units, would fill to " + DATA.horde.min_units); return }
+    local made = fill(a.army, owned_units(f), a.units)
+    say("TOP-UP " + nm + ": " + a.name + " " + a.units + " -> " + made + " units (T" + turn + ")")
 }
 
 // 4. the nudge: the weakest town in reach that this army outnumbers, rebels first
@@ -323,6 +346,7 @@ local function on_turn(f) {
     }
     if (!horde) { if (towns > 0) remember(f, s); return }
     if (towns == 0 && main_army(f) == null) spawn(f, nm, s, turn)
+    else if (towns == 0) top_up(f, nm, s, turn)
     if (!s.expired && turn - s.since >= DATA.max_turns) {
         s.expired = true
         say("EXPIRED " + nm + ": still a horde after " + DATA.max_turns + " turns; horde switch off")
@@ -351,5 +375,5 @@ getroottable().dlva_horde_list <- function() {
         say(nm + ": " + (s == null ? "no horde yet" : (s.horde ? "HORDE since T" + s.since : "settled") + ", hordes " + s.rebirths + "/" + DATA.max_rebirths + (s.expired ? ", expired" : "")))
     }
 }
-say("module loaded (v1): dry run " + (p.dry ? "on" : "off") + ", " + FAC.len() + " factions, " + DATA.max_rebirths + " hordes each, " + DATA.max_turns + " turns")
+say("module loaded (v2): dry run " + (p.dry ? "on" : "off") + ", " + FAC.len() + " factions, " + DATA.max_rebirths + " hordes each, " + DATA.max_turns + " turns")
 if (camp() != null) { try { apply(); check_family() } catch (err) { warn_once("apply", "apply: " + err) } }

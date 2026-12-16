@@ -143,39 +143,5 @@ ln_listen("FactionTurnStart", function(e) {
 ln_listen("unloadCampaign", @(...) ln_restore())
 getroottable().dlva_names_off <- ln_restore
 getroottable().dlva_names_for <- @(f) ln_apply(f)
-
-// ---- signature units: borrow the base unit's card and info images ----
-// A signature record has its own dictionary (for its own name and text), so the engine would look for
-// card files that do not exist. Point its images at the base unit's, which the faction folders already hold.
-local SIG = {
-    "DLVA_Sig_england_Peasant_Archers": "Peasant_Archers",
-    "DLVA_Sig_england_Mailed_Knights": "Mailed_Knights",
-    // TEMPLATE-DATA: 32 more entries removed from the DLVA build; add yours in the same shape.
-}
-local sig_done = false
-local function sig_cards() {
-    if (sig_done) return
-    local n = 0
-    try { n = ::units.count() } catch (e) { return }
-    local byDict = {}
-    for (local i = 0; i < n; i++) {
-        try { local t = ::units.at(i); if (t != null) byDict[t.dictionary] <- t } catch (e) {}
-    }
-    local done = 0
-    foreach (sig, base_name in SIG) {
-        if (!(sig in byDict) || !(base_name in byDict)) { ln_log("signature " + sig + ": type or base_name missing"); continue }
-        local s = byDict[sig], b = byDict[base_name]
-        foreach (k in ["cardImage", "infoImage", "cardPicDir", "infoPicDir"]) {
-            try { local v = b[k]; if (v != null && v != "") s[k] = v } catch (e) {}
-        }
-        try { if (s.cardImage == null || s.cardImage == "" || s.cardImage.tolower().indexof(sig.tolower()) != null) s.cardImage = "#" + base_name + ".tga" } catch (e) {}
-        try { if (s.infoImage == null || s.infoImage == "" || s.infoImage.tolower().indexof(sig.tolower()) != null) s.infoImage = base_name.tolower() + "_info.tga" } catch (e) {}
-        done++
-    }
-    sig_done = true
-    ln_log("signature unit images pointed at their base units: " + done)
-}
-ln_listen("campaignMapLoaded", @(...) sig_cards())
-sig_cards()
 ln_log("module loaded")
 ln_apply_player()

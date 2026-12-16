@@ -69,6 +69,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `starting_access.nut` | `dlva_access.nut` |
 | `armies_at_home_and_veteran_names.nut` | `dlva_host.nut` |
 | `court_heir_and_council.nut` | `dlva_court.nut` |
+| `waymarks_and_refitting.nut` | `dlva_waymarks.nut` |
 | `goods_of_the_land.nut` | `dlva_goods.nut` |
 | `realm_ambitions.nut` | `dlva_ambitions.nut` |
 | `vassal_annexation.nut` | `dlva_annex.nut` |
@@ -156,6 +157,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `court_favour.nut` | Great lords stand high or low with the crown (a Senate stand-in): war service, loyalty, gifts and the court's requests move the score; it moves loyalty and other scripts can read it. | not yet (written 15 Dec) |
 | `vassal_annexation.nut` | A lord can take a long-loyal vassal into his own realm: years of homage, its trust and its size decide, its lords may refuse; AI lords take in small vassals now and then. | not yet (written 16 Dec) |
 | `goods_of_the_land.nut` | Trade goods do something for the town that works them: fish speeds growth, wine eases unrest, luxuries and cloth pay dues, a working gold or silver mine strikes coin. | not yet (written 16 Dec) |
+| `waymarks_and_refitting.nut` | Mountain passes, pilgrim roads and faith marches as hidden region resources for buildings; dated works by event counter; frontier posts show the land around; worn units refit at home way stations. | as in the DLVA build |
 
 ### Faith
 
@@ -300,6 +302,7 @@ It does not mean every feature was played through. The templates themselves, wit
 - `technology_spread.nut` now sets one event counter per realm and technique, so building files can gate recruit lines on it (untested in game).
 - New: `holy_cities.nut` (untested in game).
 - New: `world_annals.nut` (untested in game).
+- New: `waymarks_and_refitting.nut`; `nomad_horde.nut` brought up to the build (flag_units, top-up); `local_unit_names.nut` drops the signature-unit image block, as the build did.
 - New: `vassal_annexation.nut`, `realm_ambitions.nut` and `goods_of_the_land.nut`; abdication added to `court_heir_and_council.nut`; `00_panel_kit.nut` puts four or more page buttons in their own row (all untested in game).
 - New: `court_favour.nut` and `ruler_campaigns.nut`; `00_panel_kit.nut` narrows page buttons when a panel has five or more pages (untested in game).
 - New: `ai_solvency.nut` (untested in game).
