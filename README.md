@@ -34,7 +34,6 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `ai_navy.nut` | `dlva_ai_navy.nut` |
 | `nomad_horde.nut` | `dlva_ai_horde.nut` |
 | `ai_siege_and_invasion_watch.nut` | `dlva_ai_warwatch.nut` |
-| `realm_economy_bb_systems.nut` | `dlva_realm.nut` |
 | `grain_and_famine.nut` | `dlva_grain.nut` |
 | `court_and_crown.nut` | `dlva_crown.nut` |
 | `siege_aftermath_and_revolts.nut` | `dlva_settlements.nut` |
@@ -42,11 +41,6 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `settlement_rule_types.nut` | `dlva_province.nut` |
 | `small_realm_income.nut` | `dlva_purse.nut` |
 | `faith_leaders_and_holy_wars.nut` | `dlva_faiths.nut` |
-| `faith_yearly_practices.nut` | `dlva_faith_ways.nut` |
-| `military_orders_events.nut` | `dlva_orders.nut` |
-| `reformation_and_missions.nut` | `dlva_missions.nut` |
-| `union_of_krewo.nut` | `dlva_baptism.nut` |
-| `culture_mechanics.nut` | `dlva_cultures.nut` |
 | `regional_cultures.nut` | `dlva_culture_depth.nut` |
 | `settlement_lordships.nut` | `dlva_titles.nut` |
 | `military_offices.nut` | `dlva_offices.nut` |
@@ -56,26 +50,18 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `historical_surnames.nut` | `dlva_family_names.nut` |
 | `technology_spread.nut` | `dlva_tech.nut` |
 | `inventions_charters_envoys.nut` | `dlva_ventures.nut` |
-| `historical_turning_points.nut` | `dlva_history.nut` |
 | `dated_disasters.nut` | `dlva_shocks.nut` |
 | `formable_nations.nut` | `dlva_formables.nut` |
 | `colonies_and_revolts.nut` | `dlva_breakaways.nut` |
 | `prestige_victories.nut` | `dlva_victories.nut` |
-| `community_homeland_goals.nut` | `dlva_community_homelands.nut` |
-| `siege_reserves_pilot.nut` | `dlva_building_reserve_pilot.nut` |
-| `story_events.nut` | `dlva_stories.nut` |
-| `opening_book.nut` | `dlva_prologue.nut` |
 | `succession_guard.nut` | `dlva_succession.nut` |
-| `starting_access.nut` | `dlva_access.nut` |
 | `armies_at_home_and_veteran_names.nut` | `dlva_host.nut` |
 | `court_heir_and_council.nut` | `dlva_court.nut` |
 | `waymarks_and_refitting.nut` | `dlva_waymarks.nut` |
 | `goods_of_the_land.nut` | `dlva_goods.nut` |
 | `realm_ambitions.nut` | `dlva_ambitions.nut` |
 | `vassal_annexation.nut` | `dlva_annex.nut` |
-| `world_annals.nut` | `dlva_annals.nut` |
 | `holy_cities.nut` | `dlva_holy_cities.nut` |
-| `ruler_campaigns.nut` | `dlva_lives.nut` |
 | `court_favour.nut` | `dlva_favour.nut` |
 | `ai_solvency.nut` | `dlva_solvency.nut` |
 | `take_up_another_crown.nut` | `dlva_switch.nut` |
@@ -83,13 +69,10 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `02_options.nut` | `dlva_02_options.nut` |
 | `faction_revival.nut` | `dlva_revival.nut` |
 | `civil_wars_and_pretenders.nut` | `dlva_pretenders.nut` |
-| `scripted_rising_asen.nut` | `dlva_asen.nut` |
 | `unit_upgrades.nut` | `dlva_upgrades.nut` |
 | `unions_by_agreement.nut` | `dlva_unions.nut` |
 | `realm_tidings_and_last_stands.nut` | `dlva_tidings.nut` |
 | `great_people.nut` | `dlva_people.nut` |
-| `noble_houses.nut` | `dlva_houses.nut` |
-| `natural_wonders.nut` | `dlva_wonders.nut` |
 | `minimap_zoom_on_load.nut` | `dlva_minimap.nut` |
 | `ui/panel_kit_renderer.nut` | `ui/dlva_ui_compat.nut` |
 
@@ -149,7 +132,6 @@ It does not mean every feature was played through. The templates themselves, wit
 | `grain_and_famine.nut` | Grain stores, shortage and famine stages judged against each town's own learned seasonal normal, paid relief, delivery contracts drawn at signing (reload-safe), displacement along protected routes. | yes |
 | `settlement_rule_types.nut` | Form of rule per settlement (native / settlers / royal governor) kept as a building chain the script places; capture asks the human ruler, AI chooses by rule. Idea from EB II, no EB code. | yes |
 | `small_realm_income.nut` | Income floor for tiny realms via Faction.kingsPurse (own purse + stipend), re-applied each quarter and on load. | yes |
-| `realm_economy_bb_systems.nut` | Port of Bulgarian Brigade-style campaign systems to M2EX: inflation, economy score and sector events (switch EDB counters), investments and loans, government/military points that open building gates, defence spending, unit limits, Black Death window, ally sight sharing; with a panel. | yes |
 | `siege_aftermath_and_revolts.nut` | Settlement aftermath on the incidents core: post-siege cards, market reopening, lasting damage, revolt stages, winter quarters. Every change is detected by comparing this quarter with the saved last quarter. | yes |
 | `convoys_mercenaries_border_quarrels.nut` | Convoys for blockaded ports, mercenary arrears, frontier incidents between neighbours, port charters that survive succession only if honoured. | yes |
 | `unit_upgrades.nut` | Veterans standing in a town that can recruit the better unit are re-equipped for gold and chevrons. Regiments can be named. AI realms use the same rules. | loads (14 Dec); features not yet seen |
@@ -163,18 +145,13 @@ It does not mean every feature was played through. The templates themselves, wit
 
 | File | What it does | Seen loading in game |
 | --- | --- | --- |
-| `union_of_krewo.nut` | A timed, conditional historical offer between two factions (Krewo-style union): proposer card or AI auto-propose, answer card or AI 2-in-3 accept, second offer after refusal, outcome locked once and saved. | yes |
-| `faith_yearly_practices.nut` | One yearly practice per faith (pilgrimage, monastic endowment, waqf, financiers, omens, sacred groves, ...), with player cards and AI rules. | yes |
 | `faith_leaders_and_holy_wars.nut` | Faith leaders, favour (0-10) and scripted holy wars for faiths the engine leaves out (the engine only has Pope/crusade for catholic and jihad for islam), elected councils voting by priest piety, and a Faiths screen. | yes |
-| `reformation_and_missions.nut` | A dated religious movement (Reformation-style) spreading through a zone once a technology is held, AI adoption via set_religion, and colonial missions shifting held regions toward the owner's faith up to a cap. | yes |
-| `military_orders_events.nut` | Dated + conditional events for military orders (founding, merges, dissolution, emergence of an order faction) that set event counters the EDB reads. | yes |
 
 ### Culture
 
 | File | What it does | Seen loading in game |
 | --- | --- | --- |
 | `regional_cultures.nut` | Regional cultures on top of faction cultures: per-region culture tags, ethos/traditions (applied as EDB effects gated on hidden resources), a cultural regiment, and culture-clash unrest for foreign rulers. Has a panel page. | yes |
-| `culture_mechanics.nut` | One living mechanic per faction culture (tournaments, communes, boyars, court intrigue, mamluks/iqta, trans-Saharan trade, monsoon trade, steppe tribute, etc.) with a 'Ways of Your People' panel page. | yes |
 
 ### Characters, offices and titles
 
@@ -184,9 +161,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `military_offices.nut` | Three military offices per faction (commander, marshal, admiral) as ancillaries named by culture group; vacancies go to the best general by command/career. | yes |
 | `provincial_great_offices.nut` | Great provincial offices (Duke of X, Strategos of Y) held for the faction that holds the key city, given to the lord governing it, named by culture group. | yes |
 | `great_people.nut` | Historical scholars, builders, poets, captains and others seek a patron in their own lifetimes. A ruler takes them in for a price and a pension; they leave a court in debt, and leave a legacy at death. | loads (14 Dec); features not yet seen |
-| `noble_houses.nut` | Ruling families as house traits passed from father to son; the ruler's kin hold the higher level each quarter. Also opens EDCT content by calendar year through event counters. | not yet (written 15 Dec) |
 | `succession_guard.nut` | Names an heir when a faction has none, and crowns the best living lord when it has no living leader, so a realm does not fall while a grown lord is left. Raises a young kinsman when an ageing leader has nobody to follow him. | yes: crowned a leader and named heirs (14 Dec); the young kinsman not yet |
-| `starting_access.nut` | Military access on turn one between vassals and lords and between listed pairs, which `descr_strat` cannot express. | not yet (written 14 Dec) |
 | `settlement_lordships.nut` | A lordship ancillary per settlement given to its governor, renamed by culture/faith/size (Count of Paris, Emir of Aleppo); ruler and heir titles follow succession; raises ancillary limit. | yes |
 
 ### Names
@@ -201,26 +176,17 @@ It does not mean every feature was played through. The templates themselves, wit
 | File | What it does | Seen loading in game |
 | --- | --- | --- |
 | `colonies_and_revolts.nut` | Colony / breakaway chain using dormant faction slots (dead_until_resurrected): when a crown holds enough of a zone, hand the slot those settlements, make it a client (vassal), raise an army, rename it; later revolts turn the slot against its crown and defect local generals. | yes |
-| `siege_reserves_pilot.nut` | Pilot (written by Codex for DLVA): during a siege, a settlement's barracks levels raise extra defenders from a per-level unit list, capped, then removed after the siege. | yes |
-| `community_homeland_goals.nut` | Generated by Codex for DLVA: small homeland goals for community factions (seasonal reward if buildings exist, a guard goal with garrison count). | yes |
 | `formable_nations.nut` | Formable nations as scripted unions (M2EX cannot create factions): when a faction holds every required region group, it is renamed in place (re-applied every load), juniors hand over their last towns, treasury grant, event counter formed_<id>. | yes |
-| `historical_turning_points.nut` | Historical windows: a dated group opens early, tests the live map, and the first witnessed outcome locks it; follow-ups stay tied to the same expedition. Example: a Fourth-Crusade-style route. | yes |
-| `story_events.nut` | Dated story events tested against the live map: plain news, accept/decline cards with an AI answer, delayed follow-ups. Helpers raise rebels, land an army, hand over a town, wake a dormant faction, shift a faith, start a crusade, and reward reuniting an old realm. | yes |
-| `natural_wonders.nut` | Shows a picture and a short text the first time one of the player's family earns a "saw a natural wonder" trait. | loads (14 Dec); features not yet seen |
-| `opening_book.nut` | A book that opens a new campaign: chapters, pages of text and a last page on your neighbours. Needs the panel kit; falls back to scrolls. | yes |
 | `dated_disasters.nut` | Dated localized disasters (example: an earthquake) with a rising per-quarter chance over a window, reload-safe saved rolls, damage by exposure tier, and a paid repair card. | yes |
 | `technology_spread.nut` | Faction-by-faction technology spread: per-round rolls boosted by homeland, neighbours, war, ports, required buildings; learning a tech grants units per faction (UnitType.setOwnership) and retires others; optional ocean attrition, contact, virgin-soil epidemics, colonial AI. | yes; the ownership read-back too (14 Dec) |
 | `inventions_charters_envoys.nut` | Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters, refugees, foreign delegations. | yes |
 | `prestige_victories.nut` | Prestige victories on top of descr_win_conditions (the engine has no scripted 'you win'): hegemony share of a macro-region, holy cities, faith leadership, trade hubs, imperial crowns, endurance; paid once, trait on the leader, panel. | yes |
-| `scripted_rising_asen.nut` | A dormant realm rises on a historical date: Bulgaria under the Asen brothers at Tarnovo from autumn 1185, taking a second town, declaring war on the old lord and making peace with a friend. Edit `CFG` for any other dated rising; a crown-switch script can then offer the new realm to the player. | not yet seen in game |
 | `civil_wars_and_pretenders.nut` | A disloyal general with a large army rises against his ruler in a borrowed dormant faction slot of the same faith, taking his army and disloyal governors' towns; the player is offered a buy-off card first. He wins the crown on taking the capital, is crushed with no towns, or splits the realm after ten years. Edit `SLOTS` for your own dormant slots. | not yet seen in game |
 | `faction_revival.nut` | Brings a fallen faction back once: the player restores it as an ally from its old capital, or it rises by itself in a restless town. | loads (14 Dec); features not yet seen |
 | `unions_by_agreement.nut` | Long-standing allies of one faith join their crowns by treaty. Towns, garrisons and lords pass over, and the realm may take a new name. | loads (14 Dec); features not yet seen |
 | `realm_tidings_and_last_stands.nut` | News when a neighbour or ally rises, declines, or has its capital besieged or lost. A beaten AI realm makes one last stand. | loads (14 Dec); features not yet seen |
 | `court_heir_and_council.nut` | Choose your heir, win over the lords or pardon the towns, and hear of new rulers abroad. | not yet (written 14 Dec) |
 | `armies_at_home_and_veteran_names.nut` | Field armies in their own land slowly refill their ranks for pay, for every realm, and veteran regiments earn a name. | not yet (written 14 Dec) |
-| `ruler_campaigns.nut` | A great ruler of the start must live to see his campaign done (the "Alexander lives" idea): hold the listed places by a year while he rules. | not yet (written 15 Dec) |
-| `world_annals.nut` | A dated year-book, 1180 to 1300, with map tests and a notice cap. | not yet (written 15 Dec) |
 | `holy_cities.nut` | Piety, unrest and a call to win back a holy city when it changes hands. | not yet (written 15 Dec) |
 | `realm_ambitions.nut` | Mission-tree goals for the realm you play, built from each realm's own victory conditions: heartland, each claimed region, realm size, rivals, an ally, a full treasury, the great ambition. Rewards in florins and loyalty. | not yet (written 16 Dec) |
 
@@ -271,6 +237,7 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **16 December 2026**
 
+- Removed 17 scripts tied to DLVA's own campaign (its dated events, opening book, cultures, faith practices, orders, houses, wonders and BB realm systems). Only universal scripts are kept here; older entries below may still name them.
 - New: `scripted_rising_asen.nut`, a dated rising that wakes a dormant faction (Bulgaria, 1185) (not yet seen in game).
 
 **15 December 2026**
