@@ -25,6 +25,10 @@ personal credit owed or desired."
   traditions and regions used in DLVA's data (not included in these templates).
 - `local_unit_names.nut` follows the pattern of M2EX's shipped `modules/recruit_order.nut`.
 - `siege_reserves.nut` is built on a building-reserve pilot written by Codex for DLVA.
+- **DLV: Battlefield Balanced** (BB 4.36, by Taiji and the Deus Lo Vult team): `realm_systems.nut` is a new M2EX
+  implementation of BB's campaign systems (the bill, inflation, economy sectors, shares and loans, government and
+  military levels, defence spending, the troop limit, the plague and its turmoil) and keeps their numbers. The DLV team
+  was contacted in good faith and is no longer active. No BB script or text is copied.
 - `homeland_goals.nut` is built on the community homeland objectives written by Codex for DLVA.
 - **Medieval II: Kingdoms** (Teutonic campaign): the pattern of a timed offer that the AI accepts most of the time,
   with a second offer after a refusal, behind `union_offers`. Ideas only; no script or text was copied.

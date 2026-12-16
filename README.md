@@ -90,6 +90,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `opening_book.nut` | `dlva_prologue.nut` |
 | `homeland_goals.nut` | `dlva_community_homelands.nut` (was `community_homeland_goals.nut` here) |
 | `faith_waves.nut` | `dlva_missions.nut` (was `reformation_and_missions.nut` here) |
+| `realm_systems.nut` | `dlva_realm.nut` (was `realm_economy_bb_systems.nut` here; data moved to the top) |
 | `faction_revival.nut` | `dlva_revival.nut` |
 | `civil_wars_and_pretenders.nut` | `dlva_pretenders.nut` |
 | `unit_upgrades.nut` | `dlva_upgrades.nut` |
@@ -165,6 +166,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `vassal_annexation.nut` | A lord can take a long-loyal vassal into his own realm: years of homage, its trust and its size decide, its lords may refuse; AI lords take in small vassals now and then. | not yet (written 16 Dec) |
 | `goods_of_the_land.nut` | Trade goods do something for the town that works them: fish speeds growth, wine eases unrest, luxuries and cloth pay dues, a working gold or silver mine strikes coin. | not yet (written 16 Dec) |
 | `homeland_goals.nut` | Universal. Small or remote realms earn a seasonal return and a one-time goal for keeping their home town: working buildings, a garrison, a reserve in the treasury, trade with a partner. Examples: Venice, Egypt, Byzantium. | not yet (rebuilt 16 Dec) |
+| `realm_systems.nut` | Universal. The campaign systems of DLV: Battlefield Balanced (Taiji and the DLV team): a per-turn bill, inflation, an economy score with sector crises and booms, shares and loans, government and military levels and defence spending that switch EDB counters, a troop limit, militia and rebels, an optional great plague, ally sight; with a Realm panel. Counter names, chains and units in a data block. | not yet as universal (the DLVA version loads) |
 | `waymarks_and_refitting.nut` | Mountain passes, pilgrim roads and faith marches as hidden region resources for buildings; dated works by event counter; frontier posts show the land around; worn units refit at home way stations. | as in the DLVA build |
 
 ### Faith
@@ -278,6 +280,8 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **16 December 2026**
 
+- `realm_systems.nut` is back as a universal version, with credit to DLV: Battlefield Balanced (Taiji and the DLV team),
+  whose team could not be reached and is no longer active.
 - Universal rebuilds, batch 3: `scripted_risings`, `union_offers`, `story_events`, `opening_book`, `homeland_goals` and
   `faith_waves` replace the Asen rising, the Krewo compact, the stories, the prologue, the community homelands and the
   Reformation/missions scripts. All six read their data from a `MODDER DATA` block. That completes the 16 rebuilds.
