@@ -24,6 +24,7 @@ personal credit owed or desired."
 - **Crusader Kings III** and **Europa Universalis V**: read-only references for 1180 history, cultures,
   traditions and regions used in DLVA's data (not included in these templates).
 - `local_unit_names.nut` follows the pattern of M2EX's shipped `modules/recruit_order.nut`.
+- `siege_reserves.nut` is built on a building-reserve pilot written by Codex for DLVA.
 
 ## Not included
 

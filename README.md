@@ -79,6 +79,11 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `military_orders_events.nut` | `dlva_orders.nut` (rebuilt as data) |
 | `noble_houses.nut` | `dlva_houses.nut` |
 | `natural_wonders.nut` | `dlva_wonders.nut` |
+| `world_annals.nut` | `dlva_annals.nut` |
+| `historical_turning_points.nut` | `dlva_history.nut` (rebuilt as data) |
+| `ruler_campaigns.nut` | `dlva_lives.nut` |
+| `starting_access.nut` | `dlva_access.nut` |
+| `siege_reserves.nut` | `dlva_building_reserve_pilot.nut` (rebuilt for every town) |
 | `faction_revival.nut` | `dlva_revival.nut` |
 | `civil_wars_and_pretenders.nut` | `dlva_pretenders.nut` |
 | `unit_upgrades.nut` | `dlva_upgrades.nut` |
@@ -196,6 +201,11 @@ It does not mean every feature was played through. The templates themselves, wit
 | `colonies_and_revolts.nut` | Colony / breakaway chain using dormant faction slots (dead_until_resurrected): when a crown holds enough of a zone, hand the slot those settlements, make it a client (vassal), raise an army, rename it; later revolts turn the slot against its crown and defect local generals. | yes |
 | `formable_nations.nut` | Formable nations as scripted unions (M2EX cannot create factions): when a faction holds every required region group, it is renamed in place (re-applied every load), juniors hand over their last towns, treasury grant, event counter formed_<id>. | yes |
 | `natural_wonders.nut` | Universal. The first time one of your family stands at a wonder (by region, settlement, tile or trait) the court hears of it, with a picture and an optional trait. Stock-map wonders as examples. | not yet (rebuilt 16 Dec) |
+| `world_annals.nut` | Universal. A dated year-book: rows go to the chronicle as their year comes, headlines and rows about your realm as notices; a row can test the map (who holds a region, by faction or faith, who still stands) and lapses if history went another way. Examples from the stock campaign's age, 1085-1291. | not yet (rebuilt 16 Dec; the DLVA version loaded) |
+| `historical_turning_points.nut` | Universal. Historical windows for crusades or jihads: the first outcome seen locks the window, the Pope may call one from targets the live map allows, and a follow-up card stays tied to that expedition. Example: the Fourth Crusade on the stock map. | not yet (rebuilt 16 Dec) |
+| `ruler_campaigns.nut` | Universal. A great ruler of the start must hold named regions (or a number of towns) by a year while he lives and rules; success pays and can set counters. Examples: Alfonso, Alexius, William on the stock map. | not yet (rebuilt 16 Dec) |
+| `starting_access.nut` | Universal. Open borders on the first turn between vassals and lords, listed pacts and (optionally) allies; never revokes anything. | not yet (rebuilt 16 Dec) |
+| `siege_reserves.nut` | Universal. A besieged town's barracks and ranges call out reserves by building level, only units its owner may field, disbanded after the siege. Stock chains and units as examples; starts in dry run. | not yet (rebuilt 16 Dec) |
 | `dated_disasters.nut` | Dated localized disasters (example: an earthquake) with a rising per-quarter chance over a window, reload-safe saved rolls, damage by exposure tier, and a paid repair card. | yes |
 | `technology_spread.nut` | Faction-by-faction technology spread: per-round rolls boosted by homeland, neighbours, war, ports, required buildings; learning a tech grants units per faction (UnitType.setOwnership) and retires others; optional ocean attrition, contact, virgin-soil epidemics, colonial AI. | yes; the ownership read-back too (14 Dec) |
 | `inventions_charters_envoys.nut` | Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters, refugees, foreign delegations. | yes |
@@ -256,6 +266,8 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **16 December 2026**
 
+- Universal rebuilds, batch 2: `world_annals`, `historical_turning_points`, `ruler_campaigns`, `starting_access` and
+  `siege_reserves` (was the two-town building-reserve pilot) are back as universal versions with stock examples.
 - Universal rebuilds, batch 1: `military_orders_events`, `noble_houses`, `natural_wonders`, `faith_yearly_practices` and
   `culture_mechanics` are back as universal versions, with stock Medieval II examples in a `MODDER DATA` block. The faith and
   culture scripts are now data books for the new `03_customs_engine.nut`. Checked by the tools in `tools/`; not yet run in game.
