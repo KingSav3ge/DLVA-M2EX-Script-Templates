@@ -280,6 +280,19 @@ It does not mean every feature was played through. The templates themselves, wit
 
 **16 December 2026**
 
+- Review fixes (all checked against M2EX's own api.d.nut):
+  - `01_event_engine.nut` reads the start year from the campaign (`startYear`), so dates in every module that uses it
+    are right in any mod (it was fixed at 1180, which put a stock 1080 campaign a century ahead). It also drops its
+    cached regions on `unloadCampaign` and `campaignMapLoaded`: reloading a save of the same turn kept dead region
+    handles and every region lookup read null until the next turn.
+  - `technology_spread.nut`: storm and sickness losses used `soldierCountStratMap` and `Settlement.garrison`, which do
+    not exist, so nothing was ever lost; they now use `Unit.soldiers` and `Settlement.army`. Colonial expeditions set
+    `aiFaction.LTGD.navalTargetRegionID`, which does not exist, so the first try failed and switched them off; it is now
+    `Faction.ai.ltgd.navalTargetRegionId`. The nonexistent `plagueDuration` write is gone.
+  - `prestige_victories.nut` tested `rec.isFactionLeader`, which does not exist, so no ruler ever got a victory trait;
+    it now calls `isLeader()`.
+  - `homeland_goals.nut` drops its region cache on `unloadCampaign`.
+  - `realm_systems.nut`: the inflation notices name the thresholds set in CFG instead of fixed numbers.
 - `realm_systems.nut` is back as a universal version, with credit to DLV: Battlefield Balanced (Taiji and the DLV team),
   whose team could not be reached and is no longer active.
 - Universal rebuilds, batch 3: `scripted_risings`, `union_offers`, `story_events`, `opening_book`, `homeland_goals` and

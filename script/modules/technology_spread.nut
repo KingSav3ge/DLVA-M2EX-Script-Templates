@@ -503,9 +503,9 @@ local function thin(a, frac) {
     for (local i = 0; i < n; i++) {
         try {
             local u = a.unit(i)
-            local c = u.soldierCountStratMap
+            local c = u.soldiers                      // fix 16 Dec 2026: Unit.soldiers (soldierCountStratMap does not exist)
             local k = (c * (1.0 - frac)).tointeger(); if (k < 1) k = 1
-            u.soldierCountStratMap = k
+            u.soldiers = k
         } catch (e) {}
     }
 }
@@ -517,9 +517,8 @@ local function outbreak(region) {
     local h = (region in MAP.handle) ? MAP.handle[region] : null
     local sett = null; if (h != null) try { sett = h.settlement } catch (e) {}
     if (sett != null) {
-        try { local g = sett.garrison; if (g != null) thin(g, CFG.epiGarrisonLoss) } catch (e) {}
-        foreach (k in ["plagued", "isPlagued"]) try { sett[k] = true } catch (e) {}
-        try { sett.plagueDuration = CFG.epiTurns } catch (e) {}
+        try { local g = sett.army; if (g != null) thin(g, CFG.epiGarrisonLoss) } catch (e) {}   // fix: Settlement.army (no .garrison)
+        try { sett.plagued = true } catch (e) {}      // fix: Settlement.plagued; there is no plagueDuration (the epi counter times it)
     }
     try { if (h != null) h.setHiddenResource("virgin_soil", true) } catch (e) {}
     local o = (region in MAP.owner) ? MAP.owner[region] : null
@@ -588,7 +587,9 @@ local function colonialStep(f) {
     local rid = null
     try { rid = MAP.handle[pick].regionID } catch (e) { try { rid = MAP.handle[pick].index } catch (e2) {} }
     if (rid == null) return
-    try { f.aiFaction.LTGD.navalTargetRegionID = rid; s.cool[fn] <- CFG.colonialCooldown; log(fn + " aims a naval expedition at " + pick) } catch (e) { log("colonial target failed: " + e); CFG.colonial = false }
+    // fix 16 Dec 2026: Faction.ai.ltgd.navalTargetRegionId (aiFaction.LTGD.navalTargetRegionID does not exist,
+    // so every attempt failed and switched colonial expeditions off for the session)
+    try { f.ai.ltgd.navalTargetRegionId = rid; s.cool[fn] <- CFG.colonialCooldown; log(fn + " aims a naval expedition at " + pick) } catch (e) { log("colonial target failed: " + e); CFG.colonial = false }
 }
 
 // ---------------------------------------------------------------- turn

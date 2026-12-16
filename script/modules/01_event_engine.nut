@@ -64,7 +64,8 @@ local P = "[INC] "
 local MOD = "YOUR_MOD_FOLDER"
 local CARD_PIC = "POINTS"                  // shared choice picture: counters POINTS_accepted / POINTS_declined
 local LAST_Q = 1699 * 4 + 3
-local START_YEAR = 1180
+local START_YEAR = 1180                   // fallback only: the campaign's own startYear is read first
+local START_SEASON = 2                   // 0 winter, 1 spring, 2 summer, 3 autumn: the season of turn 0 (stock and DLVA: summer)
 local NEWS_PER_TURN = 2                  // 12-15: popups from ::dlvaInc.news each turn; the rest go to the chronicle
 local QUEUE_MAX = 3                      // 12-15: cards that may wait; older ones take their default
 local function log(m) { try { println(P + m) } catch (e) {} }
@@ -105,10 +106,17 @@ local function turnNo() {
     try { return campaign().turnNumber.tointeger() } catch (e) {}
     return -1
 }
+// Fix 16 Dec 2026: the start year is read from the campaign (descr_strat start_date) so the calendar is
+// right for any mod; START_YEAR is only the fallback. The season stays START_SEASON, because the engine's
+// season numbering did not run forward reliably (see above).
+local function startQ() {
+    try { local y = campaign().startYear; if (y != null && y > 0) return y.tointeger() * 4 + START_SEASON } catch (e) {}
+    return START_YEAR * 4 + START_SEASON
+}
 local function quarter() {
     if (campaign() == null) return -1
     local n = turnNo()
-    return n < 0 ? -1 : START_YEAR * 4 + 2 + n * qpt()
+    return n < 0 ? -1 : startQ() + n * qpt()
 }
 local SEASONS = ["winter", "spring", "summer", "autumn"]
 // winter is shown under the year it began in (winter 1180 = the turn after summer 1180)
@@ -331,6 +339,12 @@ local function quarterly() {
     foreach (fn in ::dlvaInc.quarterFns) { try { fn(q) } catch (e) { log("module step failed: " + e) } }
     pumpCards(true)
 }
+
+// Fix 16 Dec 2026: region handles die when the world is torn down; reloading a save of the same
+// turn kept the dead ones (same quarter), so every region lookup read null until the next turn.
+local function dropCache(...) { CACHE.q = -2; CACHE.regions = null; CACHE.byName = null }
+::events.on("unloadCampaign", dropCache)
+::events.on("campaignMapLoaded", dropCache)
 
 local ticks = 0
 ::events.on("turnChanged", function(...) { try { quarterly() } catch (e) { log("turn failed: " + e) } })

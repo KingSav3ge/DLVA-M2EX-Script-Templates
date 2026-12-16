@@ -271,7 +271,7 @@ local function applyTraits(f) {
             if (rec == null) continue
             try { if (!rec.valid) continue } catch (e) {}
             local isL = false
-            try { isL = rec.isFactionLeader } catch (e) { isL = leaderRec != null && rec == leaderRec }
+            try { isL = rec.isLeader() == true } catch (e) { try { isL = leaderRec != null && rec.index == leaderRec.index } catch (e2) {} }   // fix 16 Dec 2026: isFactionLeader does not exist
             foreach (kind, trait in TRAIT) {
                 local n = (kind in counts) ? counts[kind] : 0
                 local lvl = 0

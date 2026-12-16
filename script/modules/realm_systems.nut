@@ -401,8 +401,8 @@ local function treasuryStep(f) {
     local inf = m >= CFG.inflationExtreme ? 3 : (m >= CFG.inflationHigh ? 2 : 1)
     if (inf != s.inflation) {
         if (inf == 1) news("Prices are stable again.", true, "No inflation")
-        else if (inf == 2) news("Money floods the realm: high inflation doubles settlement and field costs. Bring the treasury under 50,000.", true, "High inflation")
-        else news("Inflation is exploding: settlement and field costs triple. Bring the treasury under 100,000.", true, "Extreme inflation")
+        else if (inf == 2) news("Money floods the realm: high inflation doubles settlement and field costs. Bring the treasury under " + CFG.inflationHigh + ".", true, "High inflation")
+        else news("Inflation is exploding: settlement and field costs triple. Bring the treasury under " + CFG.inflationExtreme + ".", true, "Extreme inflation")
         s.inflation = inf
     }
     local sc = 0

@@ -142,6 +142,7 @@ local function updateFaction(faction) {
         }
     }
 }
+::events.on("unloadCampaign", function(...) { REG.byName = null })   // fix 16 Dec 2026: region handles die with the world
 local function modOk() {
     if (MOD == null) return true
     try { return ::game.modName() == MOD } catch (e) { return false }
