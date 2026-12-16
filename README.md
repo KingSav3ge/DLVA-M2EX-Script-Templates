@@ -79,6 +79,7 @@ The files were renamed for this pack to say what they do. In DLVA's own install 
 | `02_options.nut` | `dlva_02_options.nut` |
 | `faction_revival.nut` | `dlva_revival.nut` |
 | `civil_wars_and_pretenders.nut` | `dlva_pretenders.nut` |
+| `scripted_rising_asen.nut` | `dlva_asen.nut` |
 | `unit_upgrades.nut` | `dlva_upgrades.nut` |
 | `unions_by_agreement.nut` | `dlva_unions.nut` |
 | `realm_tidings_and_last_stands.nut` | `dlva_tidings.nut` |
@@ -204,6 +205,7 @@ It does not mean every feature was played through. The templates themselves, wit
 | `technology_spread.nut` | Faction-by-faction technology spread: per-round rolls boosted by homeland, neighbours, war, ports, required buildings; learning a tech grants units per faction (UnitType.setOwnership) and retires others; optional ocean attrition, contact, virgin-soil epidemics, colonial AI. | yes; the ownership read-back too (14 Dec) |
 | `inventions_charters_envoys.nut` | Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters, refugees, foreign delegations. | yes |
 | `prestige_victories.nut` | Prestige victories on top of descr_win_conditions (the engine has no scripted 'you win'): hegemony share of a macro-region, holy cities, faith leadership, trade hubs, imperial crowns, endurance; paid once, trait on the leader, panel. | yes |
+| `scripted_rising_asen.nut` | A dormant realm rises on a historical date: Bulgaria under the Asen brothers at Tarnovo from autumn 1185, taking a second town, declaring war on the old lord and making peace with a friend. Edit `CFG` for any other dated rising; a crown-switch script can then offer the new realm to the player. | not yet seen in game |
 | `civil_wars_and_pretenders.nut` | A disloyal general with a large army rises against his ruler in a borrowed dormant faction slot of the same faith, taking his army and disloyal governors' towns; the player is offered a buy-off card first. He wins the crown on taking the capital, is crushed with no towns, or splits the realm after ten years. Edit `SLOTS` for your own dormant slots. | not yet seen in game |
 | `faction_revival.nut` | Brings a fallen faction back once: the player restores it as an ally from its old capital, or it rises by itself in a restless town. | loads (14 Dec); features not yet seen |
 | `unions_by_agreement.nut` | Long-standing allies of one faith join their crowns by treaty. Towns, garrisons and lords pass over, and the realm may take a new name. | loads (14 Dec); features not yet seen |
@@ -258,6 +260,10 @@ It does not mean every feature was played through. The templates themselves, wit
 | `CREDITS.md` | Where ideas came from and what is not included. |
 
 ## Changes
+
+**16 December 2026**
+
+- New: `scripted_rising_asen.nut`, a dated rising that wakes a dormant faction (Bulgaria, 1185) (not yet seen in game).
 
 **15 December 2026**
 
