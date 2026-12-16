@@ -179,12 +179,15 @@ local function offers(q) {
     foreach (c in crowns()) {
         local f = c.f
         if (f.name in s.seen) continue
+        // 12-16: a realm is only marked as offered once it really is offered (or offers are off),
+        // so one held back by the wait, a pending change or another offer this season is asked later.
+        if (!wanted("crown_offers")) { s.seen[f.name] <- true; continue }
+        if (asked || s.pending != "" || waitLeft() > 0) continue
         s.seen[f.name] <- true
-        if (asked || !wanted("crown_offers") || s.pending != "" || waitLeft() > 0) continue
         asked = true
         local r = ruler(f)
         I().ask("switch", p.id, "Take up the crown of " + I().fname(f) + "?",
-            I().fname(f) + " stands again" + (r == null ? "" : " under " + fullName(r)) + ", with " + f.settlementCount + " towns. (" + c.why + ".)\n\n" +
+            I().fname(f) + (c.why == "Newly risen" ? " has risen" : " stands again") + (r == null ? "" : " under " + fullName(r)) + ", with " + f.settlementCount + " towns. (" + c.why + ".)\n\n" +
             "Accept: at the end of this turn you rule " + I().fname(f) + ", and " + I().fname(p) + " passes to other hands.\nDecline: nothing changes. The Crowns page under Realm keeps the choice open.",
             { name = f.name })
     }
