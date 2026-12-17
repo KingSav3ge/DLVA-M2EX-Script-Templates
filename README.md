@@ -161,6 +161,7 @@ Some AI scripts start in dry run: they only write to the log what they would do,
 | `data/descr_ex.template.txt` | `max_factions`, `client_status_enable`. |
 | `data/descr_caps_ex.template.txt` | `fog_of_war_shroud`, `enable_file_toggles`, `sprite_format xml`. |
 | `docs/edct-edan-edb-patterns.md` | The trait, trigger, ancillary and EDB shapes the modules pair with: hidden label traits, offices as ancillaries, HasAncType rule, event-counter and hidden-resource gates, script-placed buildings, descr_strat shapes. |
+| `data/admiral_traits/` | Six admiral traits with their triggers and text (Sea Wolf, Navigator, Corsair, Honourable Captain, Cautious, Storm Survivor), next to the base game's own. Data only. |
 | `docs/holy-war-traits.txt` | The four traits `faith_leaders_and_holy_wars.nut` gives and removes, and how a building reads its holy war counter. |
 
 ### Build and install tools (Python 3)
