@@ -1,57 +1,35 @@
-// ############################################################################
-// TEMPLATE: inventions_charters_envoys.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// inventions_charters_envoys.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters,
-//   refugees, foreign delegations.
+// Adoption of known civil techniques town by town, ransom chronicle, overseas venture charters,
+// refugees, foreign delegations.
 //
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   Thresholds, costs. Reads technology_spread state, exposes ::dlvaAdopted. "Is this region overseas?" asks
 //   ::dlvaIsAmericas (technology_spread), never a map coordinate, so a redrawn map cannot break it.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
+// NEEDS
+//   ::dlvaAdopted, ::dlvaInc, ::persistent.dlvaTech
 //
-// HOOKS:  campaignTick
-//
-// M2EX API USED
-//   .buildingOfChain, .cultureName, .diplomacyWith, .faction, .factionById, .farmingLevel,
-//   .isNeighbourFaction, .money, .population, .region, .religionId, .setStance, .setStandingTowards,
-//   .settlement, .settlementCount, .standingTowards, .turmoil, ::events.on, ::game.cultureName,
-//   ::persistent.dlvaTech
-//
-// DEPENDS ON / SHARES:  ::dlvaAdopted, ::dlvaInc, ::persistent.dlvaTech
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA Ventures - the last donor mechanics (13, 22, 29, 30, 31) on top of
-// 01_event_engine. Mechanic 14 (political emergence) stays with
-// formable_nations and colonies_and_revolts.
-//   13 Adoption: a faction that KNOWS a civil technique (technology_spread) still has
+// Ventures, on top of 01_event_engine.
+//   - Adoption: a faction that KNOWS a civil technique (technology_spread) still has
 //      to adopt it town by town, where a large enough town can support it.
 //        vertical windmills  farming level +1 in that region
 //        movable type press  faster conversion to the ruler's faith there
 //        stern-post rudder   that port's escort cost is halved (trade_war reads it)
 //      Player: one card per technique per year for the largest unadopted town
 //      (6,000+ people, 500 florins). AI: towns of 12,000+ adopt on their own.
-//   22 Custody and ransom: ransoms and releases done on the engine's own
+//   - Custody and ransom: ransoms and releases done on the engine's own
 //      screens are written to the chronicle, by whatever the event reports.
-//   29 Overseas charters: the first town an Old World power holds in the
+//   - Overseas charters: the first town an Old World power holds in the
 //      Americas asks for a venture charter (low taxes for two years, or crown
 //      rule with unrest). When two Old World powers of one faith both hold
 //      towns there, they may agree a demarcation line (relations up).
-//   30 Hosting: when a town falls, refugees ask the player's neighbouring town
+//   - Hosting: when a town falls, refugees ask the player's neighbouring town
 //      for refuge: accept (people +2%, a season of unrest, the refugees'
 //      lord is grateful) or turn them away.
-//   31 Delegations: every three years a distant, friendly power may send an
+//   - Delegations: every three years a distant, friendly power may send an
 //      envoy. It arrives two seasons later unless war has closed the way; on
 //      arrival the player receives it (relations up, trade rights if none) or
 //      sends it home.
@@ -61,8 +39,7 @@
 local P = "[VENTURE] "
 local function log(m) { try { println(P + m) } catch (e) {} }
 local ADOPT_COST = 500, ADOPT_MIN = 6000, AI_ADOPT_MIN = 12000
-// The New World is decided by the region itself, never by a map coordinate: the 12-10 globe map moved
-// Europe west of the old x = 1956 line and every western realm chartered a "venture" at home.
+// The New World is decided by the region itself, never by a map coordinate.
 local function inAmericas(r) { try { return ::dlvaIsAmericas(r.name) } catch (e) { return false } }
 local NEW_WORLD = { mesoamerican = true, nativeindian = true }
 local TECHS = [
@@ -200,7 +177,7 @@ local function step(q) {
     }
     // 29 + 30: ownership changes
     local holders = {}
-    // saves from before 12-12 carry ventures chartered in Europe: forget them
+    // forget any venture an older save chartered in the home continent
     local stale = []
     foreach (fk, v in S.venture) { local vr = I().region(v.region); if (vr == null || !inAmericas(vr)) stale.append(fk) }
     foreach (fk in stale) S.venture.$rawdelete(fk)

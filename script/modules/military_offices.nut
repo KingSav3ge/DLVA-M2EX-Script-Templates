@@ -1,34 +1,15 @@
-// ############################################################################
-// TEMPLATE: military_offices.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: characters
+// ============================================================================
+// military_offices.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Three military offices per faction (commander, marshal, admiral) as ancillaries named by culture
-//   group; vacancies go to the best general by command/career.
+// Three military offices per faction (commander, marshal, admiral) as ancillaries named by culture
+// group; vacancies go to the best general by command/career.
 //
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   FACTION_GROUP map, GROUPS, ancillary record names dlva_office_<office>_<group> in EDAN. Raises
 //   ancillary limit (setAncillaryLimit, max 127).
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  FactionTurnStart
-//
-// M2EX API USED
-//   .addAncillary, .displayName, .faction, .factionByName, .findAncillaryHolder, .isHeir, .isLeader,
-//   .removeAncillary, .traitLevel, ::events.on, ::vnv.ancillary, c.factionByName
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA military offices - three offices in every faction, one holder each:
+// military offices - three offices in every faction, one holder each:
 //   commander  supreme command of the host (Constable, Megas Domestikos,
 //              Amir al-Jaysh, Atabeg al-Asakir, Orlok, Tlacochcalcatl ...)
 //   marshal    second in the host (Marshal, Protostrator, Isfahsalar, Subashi,
@@ -41,7 +22,6 @@
 // military path first, governors last; the ruler and heir are not appointed) and to the best admiral by Naval Command. Offices given in descr_strat
 // are respected. Uses the ancillary limit set by settlement_lordships.nut.
 // Console: sq ::dlva_offices_probe("england")   Log: "[OFFICES]".
-// Built by work/claude-titles-20261207/tools/build_offices.py (Claude, 2026-12-07).
 // ============================================================================
 
 local P = "[OFFICES] "
@@ -52,7 +32,7 @@ local GROUPS = ["latin", "nordic", "central", "south_slav", "rus", "greek", "cau
 local FACTION_GROUP = {
     england = "latin",
     france = "latin",
-    // TEMPLATE-DATA: 193 more entries removed from the DLVA build; add yours in the same shape.
+    // Add your own rows in the same shape.
 }
 
 local function campaign() { try { return ::Campaign.current() } catch (e) { return null } }

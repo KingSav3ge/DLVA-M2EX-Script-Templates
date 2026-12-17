@@ -1,5 +1,5 @@
-"""TEMPLATE: build descr_win_conditions.txt for EVERY faction from a short override table plus the live map.
-DLVA has ~190 factions; hand-writing win conditions does not scale and goes stale whenever the map changes.
+"""Build descr_win_conditions.txt for EVERY faction from a short override table plus the live map.
+Writing win conditions by hand does not scale and goes stale whenever the map changes.
 This tool derives sensible defaults from where each faction starts, and lets you override any faction.
 
 usage: python build_wincond.py OUTFILE MOD_DATA_DIR SETTLEMENTS.csv TABLE.txt [VASSALS.txt]
@@ -11,7 +11,7 @@ TABLE.txt        faction | tier | short hold | long hold | short outlive | long 
 VASSALS.txt      key | vassal | master | ...   a vassal never gets its master or a fellow vassal as a target.
 Fails (exit 1) on any unknown region, faction or region without a display name: a bad name in this file
 crashes the faction picker, so the tool refuses to write it.
-Rebuild this file whenever descr_strat, factions or vassals change (DLVA rule)."""
+Rebuild this file whenever descr_strat, factions or vassals change."""
 import sys, os, re, csv, math, collections
 OUT, D, SETT, TAB = sys.argv[1:5]; VAS = sys.argv[5] if len(sys.argv) > 5 else None
 CAMPAIGN = r'world\maps\campaign\imperial_campaign'          # <your campaign folder>

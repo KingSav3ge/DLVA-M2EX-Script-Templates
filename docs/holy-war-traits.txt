@@ -17,8 +17,7 @@
 ; Troops: while a war runs the script sets the event counter dlva_holy_war_<faith> to 1,
 ; and back to 0 at the end. A building level can read it, for example:
 ;   recruit_pool "Your Unit"  1   0.2   2  0  requires factions { your_faction, }  and event_counter dlva_holy_war_orthodox 1
-; The counter is per faith, so every realm of that faith can recruit. (Installed in DLVA
-; on 14 Dec 2026, not yet seen in game.)
+; The counter is per faith, so every realm of that faith can recruit.
 ;==============================================================================
 
 Trait DLVA_FaithHead

@@ -1,36 +1,19 @@
-// ############################################################################
-// TEMPLATE: waymarks_and_refitting.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
+// ============================================================================
+// waymarks_and_refitting.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Mountain passes, pilgrim roads and faith marches as hidden region resources for buildings; dated works by event counter; frontier posts show the land around; worn units refit at home way stations.
+// Mountain passes, pilgrim roads and faith marches as hidden region resources for buildings; dated works by event counter; frontier posts show the land around; worn units refit at home way stations.
 //
-// NOT YET TESTED IN GAME AS A TEMPLATE
-//   Copied from the DLVA build on 16 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   The pass and pilgrim region lists, CFG building names and watch ranges. The three hidden resource
 //   names must be on the hidden_resources line of export_descr_buildings.txt.
-//   Rename the dlva_ prefix and log prefix to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
+// NEEDS
+//   ::dlvaInc (01_event_engine)
 //
-// HOOKS:  the quarter step of the event engine; campaign load
+// Waymarks - passes, marches, pilgrim roads and regional refitting.
 //
-// M2EX API USED
-//   ::Campaign.current, ::events.on, ::game.eventCounter, ::game.setEventCounter, ::stratMap.region, ::stratMap.regionCount
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine)
-// ############################################################################
-// ============================================================================
-// DLVA Waymarks - passes, marches, pilgrim roads and regional refitting.
-// M2EX (Medieval II: Total War) Squirrel module, <game>\script\modules\.
-//
-// Copyright (c) 2026 Deus Lo Vult: Ascendance. MIT License: use, change and
-// share this file freely and keep this notice. It comes with no warranty.
-// Written from scratch for DLVA. To reuse it, change the tables under "data"
-// and the building names under CFG.
+// To reuse it, change the tables under "data" and the building names under CFG.
 //
 // 1. Region tags. Buildings can ask for a hidden resource. The engine lets a
 //    script switch one on for a region but does not save it, so this module
@@ -49,7 +32,7 @@
 //    quarter, but only if that town can raise the same unit itself. Never in
 //    a siege, at sea, or in a region the realm does not hold.
 //
-// Needs dlva_01_incidents.nut (::dlvaInc) for the quarter clock.
+// Needs 01_event_engine (::dlvaInc) for the quarter clock.
 // Console: sq ::dlva_waymarks_probe()      Log lines start with "[WAY]".
 // ============================================================================
 
@@ -72,9 +55,7 @@ local PASSES = [
     "Plovdiv_Province", "Tarnovo_Province", "Ohrid_Province", "Ras_Province", "Lamia_Province", "Alba_Iulia_Province",
     "Cluj_Province", "Suceava_Province", "Trencin_Province", "Craiova_Province", "Anazarbus_Province", "Kermanshah_Province",
     "Hamadan_Province", "Herat_Province",
-    // DLVA waymarks for map splits 12-16
     "Tyrol_Province", "Viennois_Province",
-    // DLVA waymarks for new regions 12-16 (Anatolia)
     "Sozopolis_Province",
 ]
 local PILGRIM = [
@@ -95,7 +76,6 @@ local PILGRIM = [
     "Hamadan_Province", "Kermanshah_Province", "Ray1_Province", "Zabid_Province", "Sanaa_Province", "Taif_Province",
     "Suakin_Province", "Tus_Province", "Qom_Province", "Nishapur_Province", "Nigira_Province", "DLVA8_EA_Upper_Guinea_02_Region",
     "DLVA8R_Ife_Core_Region",
-    // DLVA waymarks for map splits 12-16
     "Somerset_Province", "Deheubarth_Province", "Galloway_Province", "Artois_Province", "Liege_Province", "Tyrol_Province", "Vienna_Province", "Orleanais_Province", "Labourd_Province", "Cantabria_Province",
 ]
 local DATED = [["dlva_gw_cloth", 1200], ["dlva_gw_press", 1460], ["dlva_gw_physic", 1545]]
@@ -153,7 +133,7 @@ local function tagRegions() {
 local function datedWorks() {
     local y = 0
     try { y = ::Campaign.current().year.tointeger() } catch (e) { return }
-    if (y < 1000) y += 1180             // DLVA counts campaign years from 0 = 1180
+    if (y < 1000) y += 1180             // the campaign counts years from 0 = 1180
     foreach (d in DATED) if (y >= d[1]) {
         try { local v = ::game.eventCounter(d[0]); if (v == null || v == 0) { ::game.setEventCounter(d[0], 1); log(d[0] + " open") } } catch (e) { log("counter " + d[0] + ": " + e) }
     }

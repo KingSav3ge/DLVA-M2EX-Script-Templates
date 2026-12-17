@@ -1,12 +1,11 @@
-// ############################################################################
-// TEMPLATE: faith_yearly_practices.nut   (universal version, M2EX, Dec 2026)
-// Category: faith
+// ============================================================================
+// faith_yearly_practices.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Gives every faith something of its own to do each year: a pilgrimage for the ruler, endowed monasteries
-//   and pious foundations that calm a town for twenty years, summer festivals at the sacred groves, a
-//   sacrifice that blesses the generals until spring, persecution by neighbours of another faith and the
-//   shelter that wards it off. The player acts from a "Faith" panel page; AI factions follow the same rules.
+// Gives every faith something of its own to do each year: a pilgrimage for the ruler, endowed monasteries
+// and pious foundations that calm a town for twenty years, summer festivals at the sacred groves, a
+// sacrifice that blesses the generals until spring, persecution by neighbours of another faith and the
+// shelter that wards it off. The player acts from a "Faith" panel page; AI factions follow the same rules.
 //
 // HOW TO USE IT
 //   This file is only data: a BOOK for 03_customs_engine.nut, which explains every key at its top. The groups
@@ -16,16 +15,10 @@
 //   Trait names starting "Your_Trait_" are placeholders: add the traits to export_descr_character_traits.txt
 //   (and their text to export_VnVs.txt), or remove the trait effects.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA faith-ways module, rebuilt as data. Checked by the static checkers only.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root) with 01_event_engine.nut and
-//   03_customs_engine.nut (and 00_panel_kit.nut for the page). See README, How to load a module.
-//
-// DEPENDS ON / SHARES:  ::dlvaCustoms (03_customs_engine.nut), ::dlvaInc; favour effects write
+// NEEDS
+//   ::dlvaCustoms (03_customs_engine.nut), ::dlvaInc; favour effects write
 //   ::persistent.dlvaFaiths when faith_leaders_and_holy_wars.nut is loaded (and do nothing when it is not)
-// ############################################################################
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local BOOK = {

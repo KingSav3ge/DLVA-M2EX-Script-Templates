@@ -1,6 +1,6 @@
-"""TEMPLATE: generate a Squirrel data table from a human-edited pipe table, validated against the live mod.
-DLVA builds formable_nations / colonies_and_revolts / technology_spread / prestige_victories this way: people edit a .txt table,
-the tool checks every faction and region name against the live data files, and writes the module from a
+"""Generate a Squirrel data table from a human-edited pipe table, validated against the live mod.
+I build formable_nations, colonies_and_revolts, technology_spread and prestige_victories this way: edit a .txt table,
+and the tool checks every faction and region name against the live data files, and writes the module from a
 .template.nut that holds the logic and a /*DATA*/ marker. Nobody hand-edits the generated data.
 
 usage: python build_from_table.py TABLE.txt MODULE.template.nut OUT.nut MOD_DATA_DIR

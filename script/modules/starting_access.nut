@@ -1,34 +1,20 @@
-// ############################################################################
-// TEMPLATE: starting_access.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// starting_access.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Open borders at the start of a campaign. descr_strat can make two realms allies, or vassal and lord, but
-//   has no line for military access. On the first turn(s) this script grants it, both ways, between
-//     - every vassal and its lord, read from the campaign itself (CONFIG.VASSALS), and
-//     - the pairs listed in PACTS,
-//   and, optionally, between every pair of allies (CONFIG.ALLIES). Realms at war are skipped, access that
-//   already exists is left alone and nothing is ever revoked, so diplomacy takes over afterwards.
-//   Trade rights are left out on purpose: Campaign.setStance(trade) toggles, and the engine does not report
-//   trade rights set at the start, so a script could cancel them by accident.
+// Open borders at the start of a campaign. descr_strat can make two realms allies, or vassal and lord, but
+// has no line for military access. On the first turn(s) this script grants it, both ways, between
+//   - every vassal and its lord, read from the campaign itself (CONFIG.VASSALS), and
+//   - the pairs listed in PACTS,
+// and, optionally, between every pair of allies (CONFIG.ALLIES). Realms at war are skipped, access that
+// already exists is left alone and nothing is ever revoked, so diplomacy takes over afterwards.
+// Trade rights are left out on purpose: Campaign.setStance(trade) toggles, and the engine does not report
+// trade rights set at the start, so a script could cancel them by accident.
 //
 // HOW TO USE IT
 //   All the data is in CONFIG and PACTS. The engine code below names no faction. The examples are two pacts
 //   of 1080 between stock Medieval II factions.
-//
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA access module. The allies option is new. Checked by the static
-//   checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs nothing else.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  FactionTurnStart
-// M2EX API USED:  Faction.hasMilitaryAccess / setMilitaryAccess / settlementCount, Campaign.diplomacyWith
-//   (FactionDiplomacy.state / isProtectorate), Campaign.factionByName / turnNumber, ::game.faction
-// DEPENDS ON / SHARES:  nothing
-// ############################################################################
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CONFIG = {

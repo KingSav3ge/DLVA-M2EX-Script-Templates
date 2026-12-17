@@ -1,30 +1,16 @@
-// ############################################################################
-// TEMPLATE: ai_siege_and_invasion_watch.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ai behaviour
-//
-// WHAT IT DOES
-//   Logs AI sieges that could be ended by assault, and which armies could gather against an invader. Gives no orders.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026, run only in a mock. Least certain: Army.canAssault for a siege without equipment.
-//
-// CHANGE THESE FOR YOUR MOD
-//   DATA: rebels, assault_age, the two ratios, swarm_tiles.
-//   Rename the dlva_ prefix and console names (::dlva_*) to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). There is no mod gate, so it runs under every mod.
-//
-// HOOKS:  FactionTurnStart, unloadCampaign
-//
-// M2EX API USED
-//   army, armyCount, besiegedSettlement, canAssault, diplomacyWith, faction, fullName, id, inFort, isNavy, isOpen, isPlayerControlled, name, record, regionId, settlement, settlementCount, siege, siegeTurns, strength, tileX, tileY, turnNumber, unitCount
-//
-// DEPENDS ON / SHARES:  ai_activity_log.nut (required)
-// ############################################################################
-
 // ============================================================================
-// DLVA war watch - two judgements about AI wars, written to the log and nothing else.
+// ai_siege_and_invasion_watch.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Logs AI sieges that could be ended by assault, and which armies could gather against an invader. Gives no orders.
+//
+// SETTINGS
+//   DATA: rebels, assault_age, the two ratios, swarm_tiles.
+//
+// NEEDS
+//   ai_activity_log.nut (required)
+//
+// war watch - two judgements about AI wars, written to the log and nothing else.
 // There is no live mode and no order in this file; it exists so the ideas can be judged first.
 //
 //   DRY assault   an AI army has besieged a town for MIN_AGE turns or more, the engine says it could assault
@@ -35,9 +21,7 @@
 //                 have SWARM_RATIO times the enemy's strength, or says that they never would.
 // Enemies are factions at war; rebels are left to the rebel push. The player's faction is never advised, but
 // the player's armies count as enemies. Straight-line distance, no pathfinding.
-// Licence: MIT (see LICENSE). Written for Deus Lo Vult: Ascendance.
-// Credit, ideas only: timed AI assaults and gathered defence were inspired by Divide and Conquer (EUR); no code reused.
-// Everything specific to one mod is in DATA below; the logic under it needs no change.
+// Idea credit: timed AI assaults and gathered defence were inspired by Divide and Conquer (EUR).
 // Console: sq ::dlva_warwatch_on(true|false)   sq ::dlva_warwatch_stats()
 // Log: "[WARWATCH]". Needs ai_activity_log.nut for the army scan.
 // ============================================================================

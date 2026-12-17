@@ -2,7 +2,7 @@
 Reports identifiers that are never declared anywhere in the file (local/let/const/function/param/
 foreach/catch/enum) and are not keywords, builtins, or reached through '.' / '::' / table keys.
 usage: python freevars.py [--strict] FILE.nut [...]
---strict accepts only println, getroottable and require as root names: the ones DLVA's modules are known to use in game.
+--strict accepts only println, getroottable and require as root names: the ones my scripts use in game.
 It also lists names that may well exist (type, assert, the UI constants), so read it as a list to check, not of errors."""
 import re, sys
 KW = set("""base break case catch class clone const constructor continue default delete else enum extends false for

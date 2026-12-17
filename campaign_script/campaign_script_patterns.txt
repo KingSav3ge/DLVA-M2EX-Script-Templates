@@ -1,14 +1,14 @@
 ; =============================================================================
-; campaign_script.txt PATTERNS (from Deus Lo Vult: Ascendance on M2EX)
+; campaign_script.txt patterns for M2EX, by KingSav3ge
 ; File: mods/<YOUR_MOD>/data/world/maps/campaign/<campaign>/campaign_script.txt
 ; Each block is self-contained. Paste the ones you need; replace <PLACEHOLDERS>.
-; DLVA wraps every generated block in "; <NAME> BEGIN" / "; <NAME> END" comment lines so a
+; I wrap every block in "; <NAME> BEGIN" / "; <NAME> END" comment lines so a
 ; build tool can find and replace exactly that block on the live file (see tools/replace_block.py).
 ; Event counters are saved in the campaign; declare_counter counters are NOT (they reset on load).
 ; =============================================================================
 
 ; ---- 1. AI betrayal dispositions --------------------------------------------
-; M2EX command. LIMIT: in DLVA testing it only took effect for faction ids 0-30;
+; M2EX command. LIMIT: in my testing it only took effect for faction ids 0-30;
 ; for later ids set Faction.aiLabel from script instead (see ai_personalities.nut).
 ; values: loyal | steadfast | neutral | opportunist | treacherous
 ; <MOD> AI BEGIN

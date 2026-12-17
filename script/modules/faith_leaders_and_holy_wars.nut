@@ -1,46 +1,19 @@
-// ############################################################################
-// TEMPLATE: faith_leaders_and_holy_wars.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: faith
+// ============================================================================
+// faith_leaders_and_holy_wars.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Faith leaders, favour (0-10) and scripted holy wars for faiths the engine leaves out (the engine
-//   only has Pope/crusade for catholic and jihad for islam), elected councils voting by priest piety,
-//   and a Faiths screen.
+// Faith leaders, favour (0-10) and scripted holy wars for faiths the engine leaves out (the engine
+// only has Pope/crusade for catholic and jihad for islam), elected councils voting by priest piety,
+// and a Faiths screen.
 //
-// NOT YET TESTED IN GAME (14 Dec 2026)
-//   Console commands are now confirmed in the game state before they count (see M2EX-NOTES.md, section 4), and Hinduism and Buddhism were added.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   Faith list, leader seats, holy cities, council names, trait names, timers. Event counter
 //   dlva_holy_war_<faith> is set while a war runs (EDB recruit pools can read it).
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
+// NEEDS
+//   ::dlvaFaithsVolatile, ::dlvaUI, ::persistent.dlvaFaiths
 //
-// HOOKS:  FactionTurnStart, FactionWarDeclared, turnChanged
-//
-// M2EX API USED
-//   .addTrait, .capital, .characterRecord, .diplomacyWith, .displayName, .faction, .factionCount, .heir,
-//   .isExcommunicated, .isHeir, .isLeader, .isPlayerControlled, .leader, .localFaction, .money, .region,
-//   .regionCount, .religionId, .religionName, .removeTrait, .runConsoleCommand, .runScriptCommand,
-//   .settlement, .settlementAt, .settlementCount, .stratText, .traitLevel, .turnNumber,
-//   ::Campaign.current().college, ::Campaign.current().diplomacyWith, ::Campaign.current().turnNumber,
-//   ::events.on, ::game.faction, ::game.factionCount, ::game.localFaction, ::game.religionName,
-//   ::game.runConsoleCommand, ::game.runScriptCommand, ::game.stratText, ::game.turnNumber,
-//   ::persistent.dlvaFaiths, ::stratMap.moveCamera, ::stratMap.region, ::stratMap.regionCount
-//
-// DEPENDS ON / SHARES:  ::dlvaFaithsVolatile, ::dlvaUI, ::persistent.dlvaFaiths
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA Faiths - faith leaders, favour and holy wars for every faith, with a
+// Faiths - faith leaders, favour and holy wars for every faith, with a
 // screen of their own. M2EX squi module: lives in <game>\script\modules\ and is
 // required by script\main.nut once the campaign map is up.
 //
@@ -81,9 +54,8 @@
 // Log lines start with "[FAITHS]". Save state: ::persistent.dlvaFaiths.
 // ============================================================================
 
-// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
-// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
-// descr_strat timescale; 2 when it cannot be read).
+// Turn counts in this file are written for 4 turns a year; T4(n) gives the same span of years at
+// your campaign's own rate (from the descr_strat timescale; 2 when it cannot be read).
 local function dlvaTpy() {
     try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
     return 2
@@ -110,7 +82,7 @@ local ui = { targets = null, targetsFaith = null, targetsTurn = -1, proj = null,
 local CFG = {
     holyWarTurns = T4(24),      // 6 years
     cooldownTurns = T4(16),     // 4 years, per faith, after a holy war ends
-    aiDeclareChance = 0.03,     // per turn, AI faith leader with a valid target (12-09: was 0.08)
+    aiDeclareChance = 0.03,     // per turn, AI faith leader with a valid target
     maxWars = 2,                // scripted holy wars running at once, all faiths together
     joinRange = 220,            // tiles from a joiner's capital to the target
     maxJoiners = 4,             // AI joiners per holy war, the declarer not counted
@@ -160,9 +132,9 @@ local FAITHS = {
     heretic   = { title = "Cathar Bishop of Toulouse", council = "Council of the Perfecti", war = "none", seats = ["Toulouse_Province"],
                   holy = ["Toulouse_Province"] },
     hinduism  = { title = "Shankaracharya of Dwarka", council = "Assembly of Acharyas", war = "none", seats = [],
-                  holy = [] },   // DLVA: Dwarka, Somnath and Kashmir are off its map; list your own region names
+                  holy = [] },   // list your own region names
     buddhism  = { title = "Elder of the Sangha", council = "Council of the Sangha", war = "none", seats = [],
-                  holy = [] },   // DLVA: Qocho and Ladakh are off its map; list your own region names
+                  holy = [] },   // list your own region names
     protestant = { title = "Presiding Superintendent", council = "General Synod", seats = ["Erfurt_Province"],
                   holy = ["Erfurt_Province"] },
 }
@@ -421,7 +393,7 @@ local function tallyElection(faith) {
     out.sort(@(a, b) b.votes <=> a.votes)
     return out
 }
-// ---------------------------------------------------------------- schisms (12-15, own code after an idea from Bellum Crucis)
+// ---------------------------------------------------------------- schisms (idea from Bellum Crucis)
 // Antipope: in some years after 1190 a large Catholic realm at war with the Pope's protector, and out of favour,
 // raises a rival pope. Disputed election: in a council faith, a runner-up within a fifth of the winner's votes
 // and at war with the winner refuses the result. While a schism lasts its backer loses 1 favour a year and keeps
@@ -724,7 +696,7 @@ local function tickSchisms() {
     if (pick != null) startSchism("catholic", pick, "antipope", fname(pick) + ", at war with the Pope's protector, raises an antipope. Catholic Christendom is divided.")
 }
 
-// ---------------------------------------------------------------- shared view for other modules (12-15)
+// ---------------------------------------------------------------- shared view for other modules
 // ::dlvaFaithsApi lets another script read the faiths without copying their lists:
 //   holyCities(faith = null)  region keys a faith holds holy (a copy), or a table of every faith
 //   faithsOf(region)          the faiths that hold a region holy

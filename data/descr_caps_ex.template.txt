@@ -4,7 +4,7 @@
 fog_of_war_shroud  black
 
 ; enable_file_toggles: unlocks Options > Extended Options (campaign sea, battle water, army size, HD interface).
-; Without it every row is locked ("this mod has not enabled file toggles"). DLVA lost a day of HD-only UI work to this.
+; Without it every row is locked ("this mod has not enabled file toggles").
 enable_file_toggles  true
 
 ; sprite_format: xml = load .sd.xml sprite sheets (logos, HUD pages). The mod default ignores them, so any

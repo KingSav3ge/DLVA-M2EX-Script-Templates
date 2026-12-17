@@ -1,13 +1,12 @@
-// ############################################################################
-// TEMPLATE: world_annals.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// world_annals.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   A dated year-book: each year's entries go to the chronicle as the campaign reaches them. Headline rows,
-//   and rows about the realm the player rules, also show as notices (CONFIG.PER_TURN a turn at most). A row
-//   that the game's own history may have overturned carries a map test; if the map does not agree it waits
-//   CONFIG.GRACE years, then lapses quietly. Rows from years already past when the script first runs are
-//   written to the chronicle without notices.
+// A dated year-book: each year's entries go to the chronicle as the campaign reaches them. Headline rows,
+// and rows about the realm the player rules, also show as notices (CONFIG.PER_TURN a turn at most). A row
+// that the game's own history may have overturned carries a map test; if the map does not agree it waits
+// CONFIG.GRACE years, then lapses quietly. Rows from years already past when the script first runs are
+// written to the chronicle without notices.
 //
 // HOW TO USE IT
 //   All the data is in ROWS. The engine code below names no faction, region or year. A row:
@@ -20,18 +19,9 @@
 //   The examples are dated events of the stock Medieval II 1080 campaign's age, with stock faction and region
 //   names. Write your own rows in the same shape; there is no limit on how many.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA annals module (which loaded in game, 15 Dec). The ownFaith test and the
-//   data are new. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut. With 02_options.nut
-//   loaded, the notices follow the "annals" option. See README, How to load a module.
-//
-// HOOKS:  onQuarter (from 01_event_engine)
-// M2EX API USED:  Faction.name / religionId, ::game.religionName (the rest through the event engine)
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present)
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CONFIG = {

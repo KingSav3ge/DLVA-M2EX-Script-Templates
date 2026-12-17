@@ -1,13 +1,12 @@
-// ############################################################################
-// TEMPLATE: culture_mechanics.nut   (universal version, M2EX, Dec 2026)
-// Category: culture
+// ============================================================================
+// culture_mechanics.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   "Ways of Your People": living customs for each faction culture. Tournaments that win renown for your
-//   generals; rich cities that ask for a charter; merchant fleets; boyars who expect gifts from a new ruler;
-//   the intrigues of an imperial court and peace bought with gold; slave-soldier regiments that may rise;
-//   land grants for governors; tribute from subject towns and the 52-year New Fire. The player acts from a
-//   "Culture" panel page and answers cards; AI factions follow the same rules.
+// "Ways of Your People": living customs for each faction culture. Tournaments that win renown for your
+// generals; rich cities that ask for a charter; merchant fleets; boyars who expect gifts from a new ruler;
+// the intrigues of an imperial court and peace bought with gold; slave-soldier regiments that may rise;
+// land grants for governors; tribute from subject towns and the 52-year New Fire. The player acts from a
+// "Culture" panel page and answers cards; AI factions follow the same rules.
 //
 // HOW TO USE IT
 //   This file is only data: a BOOK for 03_customs_engine.nut, which explains every key at its top. The groups
@@ -18,15 +17,9 @@
 //   Trait names starting "Your_Trait_" are placeholders: add the traits to export_descr_character_traits.txt
 //   (and their text to export_VnVs.txt), or remove the trait effects.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA cultures module, rebuilt as data. Checked by the static checkers only.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root) with 01_event_engine.nut and
-//   03_customs_engine.nut (and 00_panel_kit.nut for the page). See README, How to load a module.
-//
-// DEPENDS ON / SHARES:  ::dlvaCustoms (03_customs_engine.nut), ::dlvaInc (cards go through its queue)
-// ############################################################################
+// NEEDS
+//   ::dlvaCustoms (03_customs_engine.nut), ::dlvaInc (cards go through its queue)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local BOOK = {

@@ -1,7 +1,7 @@
 """Replace (or append) one generated block in a text file, between '; <TAG> BEGIN' and '; <TAG> END' lines.
 usage: python replace_block.py LIVE_FILE BLOCK_FILE TAG OUT_FILE
 Keeps the live file's line endings and encoding (latin-1 round trip). Fails if the tag appears more than once.
-DLVA uses this for campaign_script.txt blocks (AI, REVEAL, WORKS ...) so several tools can own separate blocks
+I use this for campaign_script.txt blocks so several tools can own separate blocks
 of one file and each rebuild only touches its own."""
 import sys, re
 live, blockf, tag, out = sys.argv[1:5]

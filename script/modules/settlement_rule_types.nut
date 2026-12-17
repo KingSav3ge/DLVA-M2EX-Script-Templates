@@ -1,34 +1,17 @@
-// ############################################################################
-// TEMPLATE: settlement_rule_types.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   Form of rule per settlement (native / settlers / royal governor) kept as a building chain the script
-//   places; capture asks the human ruler, AI chooses by rule. Idea from EB II, no EB code.
-//
-// CHANGE THESE FOR YOUR MOD
-//   Building chain/level names (dlva_admin, dlva_admin_castle), effects in EDB, the choice rule.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  campaignTick
-//
-// M2EX API USED
-//   .createBuilding, .factionById, .religionId, .setReligion, .settlement, .settlementCount, ::events.on
-//
-// DEPENDS ON / SHARES:  ::dlvaInc
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
 // ============================================================================
-// DLVA Province administration - every settlement is held under one form of
+// settlement_rule_types.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Form of rule per settlement (native / settlers / royal governor) kept as a building chain the script
+// places; capture asks the human ruler, AI chooses by rule. Idea from EB II, no EB code.
+//
+// SETTINGS
+//   Building chain/level names (dlva_admin, dlva_admin_castle), effects in EDB, the choice rule.
+//
+// NEEDS
+//   ::dlvaInc
+//
+// Province administration - every settlement is held under one form of
 // rule, kept in the buildings dlva_admin (cities) / dlva_admin_castle (castles):
 //   native   "Native Rule"     +1 law, +1 happiness, extra levies of the
 //                              region's own troops
@@ -44,8 +27,7 @@
 //    "Send settlers?" - if declined, "Appoint a royal governor?" - if declined,
 //    native rule stays.
 //  - A missing building (city/castle conversion) is put back each quarter.
-// Idea from Europa Barbarorum II's government buildings; written for DLVA,
-// no EB code or data copied (see CREDITS-EBII.md).
+// Idea from Europa Barbarorum II's government buildings.
 // Console: sq ::dlva_province_probe()   Log: "[PROVINCE]".
 // ============================================================================
 

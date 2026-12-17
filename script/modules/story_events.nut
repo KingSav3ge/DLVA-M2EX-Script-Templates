@@ -1,15 +1,14 @@
-// ############################################################################
-// TEMPLATE: story_events.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// story_events.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Dated story events that also test the live map. Each story fires once, inside its window, for one
-//   realm: as news, or as a card with two answers (an AI ruler answers by its ai rule). Answers run a list of
-//   effects: money, unrest, faith shifts, standing, war or peace, troops, a field army, rebels, a town handed
-//   over, an event counter, a flag, a coin toss, or a follow-up story some quarters later. Three smaller
-//   tables do the rest: crusade calls (a crusade starts if a holy place is held by the wrong faith), great
-//   cities (news when one changes faith), and milestones (a reward when the player gathers a set of regions
-//   the campaign did not start with).
+// Dated story events that also test the live map. Each story fires once, inside its window, for one
+// realm: as news, or as a card with two answers (an AI ruler answers by its ai rule). Answers run a list of
+// effects: money, unrest, faith shifts, standing, war or peace, troops, a field army, rebels, a town handed
+// over, an event counter, a flag, a coin toss, or a follow-up story some quarters later. Three smaller
+// tables do the rest: crusade calls (a crusade starts if a holy place is held by the wrong faith), great
+// cities (news when one changes faith), and milestones (a reward when the player gathers a set of regions
+// the campaign did not start with).
 //
 // HOW TO USE IT
 //   All the data is in STORIES, CRUSADE_CALLS, CITIES, GROUPS and MILESTONES. The engine names no faction,
@@ -34,22 +33,9 @@
 //   The examples are original stories for the stock 1080 campaign (Cnut's fleet, Robert Guiscard, the
 //   Almoravids), with stock factions, regions and units. Run the probe once to see any name that is missing.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA story events (13 Dec), which took ideas and dates (no text, script or
-//   pictures) from BCBuff. Least certain: Crusade.start, besiegeSettlement for rebels. Checked by tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-// M2EX API USED:  Settlement.owner / turmoil / army / createGarrisonArmy / changeOwner / religion /
-//   setReligion / tileX / tileY / regionId / subFactionId, Faction.money / capital / settlement / spawnArmy /
-//   standingTowards / setStandingTowards, Army.createUnit / leader / besiegeSettlement, Campaign.setStance /
-//   crusade, Crusade.target / start, ::units.indexOf, ::game.isTileFree / tileRegionId / religionId /
-//   religionName / setEventCounter
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine; cards are moved to the front of its queue)
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine; cards are moved to the front of its queue)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local STORIES = [

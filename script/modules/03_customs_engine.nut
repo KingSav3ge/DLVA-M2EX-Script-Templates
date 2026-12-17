@@ -1,98 +1,81 @@
-// ############################################################################
-// TEMPLATE: 03_customs_engine.nut   (universal, M2EX, Dec 2026)
-// Category: core
+// ============================================================================
+// 03_customs_engine.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   A small rules engine for "customs": yearly practices, decisions and traditions that belong to a group of
-//   factions (a faith, a culture). Other modules hand it a BOOK of data and the engine runs it for every
-//   faction each turn: seasonal blessings and dues, rulers' deeds bought for florins, endowed towns, loans,
-//   omens, tribute demands, persecutions, kin who join a war, and a panel page with the player's buttons.
-//   faith_yearly_practices.nut and culture_mechanics.nut are books for it; write your own the same way.
+// A small rules engine for "customs": yearly practices, decisions and traditions that belong to a group of
+// factions (a faith, a culture). Other modules hand it a BOOK of data and the engine runs it for every
+// faction each turn: seasonal blessings and dues, rulers' deeds bought for florins, endowed towns, loans,
+// omens, tribute demands, persecutions, kin who join a war, and a panel page with the player's buttons.
+// faith_yearly_practices.nut and culture_mechanics.nut are books for it; write your own the same way.
 //
 // THE BOOK
-//   ::dlvaCustoms.register({
-//       id = "faithways",                    // save namespace, panel id, card ids
-//       groupBy = "faith",                   // "faith" (descr_religions name) or "culture" (descr_cultures name)
-//       names = { catholic = "Catholic" },   // display name of each group
-//       page = { name = "Faith", title = "Ways of the Faith", subtitle = "...", order = 7, icon = "tab_realm" },
-//       customs = { catholic = [ CUSTOM, ... ], orthodox = [ ... ] },
-//   })
+// ::dlvaCustoms.register({
+//     id = "faithways",                    // save namespace, panel id, card ids
+//     groupBy = "faith",                   // "faith" (descr_religions name) or "culture" (descr_cultures name)
+//     names = { catholic = "Catholic" },   // display name of each group
+//     page = { name = "Faith", title = "Ways of the Faith", subtitle = "...", order = 7, icon = "tab_realm" },
+//     customs = { catholic = [ CUSTOM, ... ], orthodox = [ ... ] },
+// })
 //
 // A CUSTOM (every key but id, name, text and when is optional)
-//   id, name, text      key, title and the text shown on the panel
-//   when                "season"   every year, on the turn that spans `season` (0 winter, 1 spring, 2 summer, 3 autumn)
-//                       "years"    on `season` of the listed `years`, or every `everyYears` from `fromYear`
-//                       "newRuler" the turn a new ruler is seen (not at the campaign start)
-//                       "chance"   each turn with `chance` percent
-//                       "always"   every turn
-//                       "button"   the player presses a button on the panel; the AI uses it by `ai`
-//                       "ask"      a yes/no card (season and chance as above); AI factions answer by `ai.yes`
-//                                  (askWhen = "newRuler" asks on the turn a new ruler is seen instead)
-//   season, chance, years, everyYears, fromYear   as above
-//   cooldown            years before the same faction can have it again
-//   needs               conditions on the faction (all must hold):
-//                         war = true/false, faiths = [...], cultures = [...], factions = [...], notFactions = [...],
-//                         minTowns = n, port = true, leaderLacks = "Trait", noWard = "key", ward = "key",
-//                         tallyOver = { key = "k", perTowns = 0.5, plus = 1 }
-//   cost / costPerTown / costMax   florins paid first; a custom it cannot pay for is skipped (or the button is grey)
-//   pick                another faction it acts on: { war = true/false, faiths, cultures, notFaiths, notCultures,
-//                         weaker = true, stronger = true, range = tiles, notSameGroup = true }
-//                       buttons list every candidate; automatic customs take one (rotating by year)
-//   askOther = true     with "ask": the question goes to the picked faction instead (a tribute demand)
-//   town                one town of the faction it is about: { minPop = n, maxLevel = n, notCapital = true,
-//                         unmarked = "key", order = "worst"|"largest"|"smallest"|"random" }; skipped if none fits
-//   partners            for money per = "partner": { faiths, cultures, notFaiths, notCultures, peace = true, range, max }
-//   effects             [ EFFECT, ... ]   (the yes answer for "ask")
-//   roll                [ { weight = n, effects = [...], news = "..." }, ... ]  one outcome at random, after effects
-//   decline             { effects = [...], news = "..." }   the no answer for "ask", and what an unpaid custom does
-//                         when `declineWhenPoor` = true
-//   news                text for the faction's chronicle; {faction} {other} {town} {ruler} {gold} {n} {year}
-//   newsAll = true      every player hears it (a pilgrimage), not only the factions involved
-//   button, tip         the panel button for "button" customs
-//   askTitle, askText   the card for "ask" (askText defaults to text)
-//   ai                  { chance = pct, rich = 3 }  an AI uses a button custom with chance pct when it has rich x cost
-//                       { yes = "rich"|"always"|"never"|pct, richOver = florins }  how an AI answers an "ask"
+// id, name, text      key, title and the text shown on the panel
+// when                "season"   every year, on the turn that spans `season` (0 winter, 1 spring, 2 summer, 3 autumn)
+//                     "years"    on `season` of the listed `years`, or every `everyYears` from `fromYear`
+//                     "newRuler" the turn a new ruler is seen (not at the campaign start)
+//                     "chance"   each turn with `chance` percent
+//                     "always"   every turn
+//                     "button"   the player presses a button on the panel; the AI uses it by `ai`
+//                     "ask"      a yes/no card (season and chance as above); AI factions answer by `ai.yes`
+//                                (askWhen = "newRuler" asks on the turn a new ruler is seen instead)
+// season, chance, years, everyYears, fromYear   as above
+// cooldown            years before the same faction can have it again
+// needs               conditions on the faction (all must hold):
+//                       war = true/false, faiths = [...], cultures = [...], factions = [...], notFactions = [...],
+//                       minTowns = n, port = true, leaderLacks = "Trait", noWard = "key", ward = "key",
+//                       tallyOver = { key = "k", perTowns = 0.5, plus = 1 }
+// cost / costPerTown / costMax   florins paid first; a custom it cannot pay for is skipped (or the button is grey)
+// pick                another faction it acts on: { war = true/false, faiths, cultures, notFaiths, notCultures,
+//                       weaker = true, stronger = true, range = tiles, notSameGroup = true }
+//                     buttons list every candidate; automatic customs take one (rotating by year)
+// askOther = true     with "ask": the question goes to the picked faction instead (a tribute demand)
+// town                one town of the faction it is about: { minPop = n, maxLevel = n, notCapital = true,
+//                       unmarked = "key", order = "worst"|"largest"|"smallest"|"random" }; skipped if none fits
+// partners            for money per = "partner": { faiths, cultures, notFaiths, notCultures, peace = true, range, max }
+// effects             [ EFFECT, ... ]   (the yes answer for "ask")
+// roll                [ { weight = n, effects = [...], news = "..." }, ... ]  one outcome at random, after effects
+// decline             { effects = [...], news = "..." }   the no answer for "ask", and what an unpaid custom does
+//                       when `declineWhenPoor` = true
+// news                text for the faction's chronicle; {faction} {other} {town} {ruler} {gold} {n} {year}
+// newsAll = true      every player hears it (a pilgrimage), not only the factions involved
+// button, tip         the panel button for "button" customs
+// askTitle, askText   the card for "ask" (askText defaults to text)
+// ai                  { chance = pct, rich = 3 }  an AI uses a button custom with chance pct when it has rich x cost
+//                     { yes = "rich"|"always"|"never"|pct, richOver = florins }  how an AI answers an "ask"
 //
 // EFFECTS  (each is a table whose fx key names it; on = "other" applies it to the picked faction instead)
-//   { fx = "money", n = 100, per = "town"|"port"|"governor"|"partner"|"subject"|"marked:key"|"large:8000", max = n }
-//   { fx = "pay", n = 400, from = "other", to = "self" }          florins from one to the other
-//   { fx = "unrest", n = 2, at = AT, count = n }                  n < 0 calms
-//   { fx = "calm", at = AT }                                      unrest to 0
-//   { fx = "grow", pct = 3, at = AT, maxPop = n }
-//   { fx = "trait", trait = "T", level = 1, who = "leader"|"heir"|"generals"|"young"|"courtier"|"governors"|"all",
-//     count = n, lapse = true }                                   lapse: removed again next spring
-//   { fx = "reignTrait", trait = "T", steps = [2, 5, 10] }        level by towns gained this reign
-//   { fx = "favour", n = 2 }                                      faith leader favour (faith_leaders_and_holy_wars)
-//   { fx = "unit", unit = "EDU name" or { faction = "unit" }, at = "capital"|"random"|"town" }
-//   { fx = "mark", key = "k", years = 20 }                        marks the custom's `town` (an endowment, a charter)
-//   { fx = "ward", key = "k", years = 2 }                         a faction-wide flag other customs test (needs.ward)
-//   { fx = "loan", amount = 10000, repay = 12500, years = 5 }
-//   { fx = "tally", key = "k", add = 1 }  /  { fx = "tally", key = "k", keepPct = 50 }
-//   { fx = "stance", stance = "war"|"neutral"|"alliance" }        between the faction and the picked one
-//   { fx = "kinJoinWar", chance = 25, range = 150 }               kin of the same group join its wars on outsiders
-//   AT: "all", "capital", "worst" (most unrest), "random", "small" (maxLevel), "large" (minPop), "ports", "town",
-//       "subjects" (all but the capital), "marked:key", "unmarked:key"
+// { fx = "money", n = 100, per = "town"|"port"|"governor"|"partner"|"subject"|"marked:key"|"large:8000", max = n }
+// { fx = "pay", n = 400, from = "other", to = "self" }          florins from one to the other
+// { fx = "unrest", n = 2, at = AT, count = n }                  n < 0 calms
+// { fx = "calm", at = AT }                                      unrest to 0
+// { fx = "grow", pct = 3, at = AT, maxPop = n }
+// { fx = "trait", trait = "T", level = 1, who = "leader"|"heir"|"generals"|"young"|"courtier"|"governors"|"all",
+//   count = n, lapse = true }                                   lapse: removed again next spring
+// { fx = "reignTrait", trait = "T", steps = [2, 5, 10] }        level by towns gained this reign
+// { fx = "favour", n = 2 }                                      faith leader favour (faith_leaders_and_holy_wars)
+// { fx = "unit", unit = "EDU name" or { faction = "unit" }, at = "capital"|"random"|"town" }
+// { fx = "mark", key = "k", years = 20 }                        marks the custom's `town` (an endowment, a charter)
+// { fx = "ward", key = "k", years = 2 }                         a faction-wide flag other customs test (needs.ward)
+// { fx = "loan", amount = 10000, repay = 12500, years = 5 }
+// { fx = "tally", key = "k", add = 1 }  /  { fx = "tally", key = "k", keepPct = 50 }
+// { fx = "stance", stance = "war"|"neutral"|"alliance" }        between the faction and the picked one
+// { fx = "kinJoinWar", chance = 25, range = 150 }               kin of the same group join its wars on outsiders
+// AT: "all", "capital", "worst" (most unrest), "random", "small" (maxLevel), "large" (minPop), "ports", "town",
+//     "subjects" (all but the capital), "marked:key", "unmarked:key"
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026, from the DLVA faith-ways and cultures modules (each was one hand-written block per
-//   faith or culture). Checked by the static checkers in tools/ only.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut; the panel page needs
-//   00_panel_kit.nut. The name starts with 03_ so it loads before the books.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-//
-// M2EX API USED
-//   Faction.name / religionId / cultureId / money / leader / heir / capital / settlement(i) / settlementCount /
-//   characterRecord(i) / characterRecordCount, Settlement.turmoil / population / level / port / governor / army /
-//   tileX / tileY / name, CharacterRecord.traitLevel / addTrait / removeTrait / age / isAlive / isFamilyMember /
-//   character / fullName, Army.createUnit / unitCount, ::game.religionName / cultureName / runConsoleCommand /
-//   runScriptCommand / stratText, ::Campaign.current().diplomacyWith
-//
-// DEPENDS ON / SHARES:  ::dlvaInc, ::dlvaUI (optional), ::persistent.dlvaFaiths (optional, favour);
+// NEEDS
+//   ::dlvaInc, ::dlvaUI (optional), ::persistent.dlvaFaiths (optional, favour);
 //   exposes ::dlvaCustoms; state in ::persistent.dlvaInc.ns.customs_<book id>
-// ############################################################################
+// ============================================================================
 
 local P = "[CUSTOMS] "
 local function log(m) { try { println(P + m) } catch (e) {} }

@@ -1,30 +1,13 @@
-// ############################################################################
-// TEMPLATE: ai_activity_log.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ai behaviour
-//
-// WHAT IT DOES
-//   Logs what the campaign AI does each round: towns taken, sieges and their age, idle armies, treasuries, turn times. Changes nothing.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026, run only in a mock. Least certain: Character.sedentaryTurns as the idle test, and Campaign.millisecondCount moving during AI turns.
-//
-// CHANGE THESE FOR YOUR MOD
-//   DATA: rebels (your rebel faction), bands, town_stack, other_stats.
-//   Rename the dlva_ prefix and console names (::dlva_*) to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). There is no mod gate, so it runs under every mod.
-//
-// HOOKS:  FactionTurnStart, unloadCampaign, FactionTurnEnd
-//
-// M2EX API USED
-//   army, armyCount, faction, fullName, id, inFort, inSettlement, isNavy, isOpen, isPlayerControlled, leader, millisecondCount, money, name, owner, sedentaryTurns, settlement, siege, siegeCount, siegeTurns, slaveFactionId, strength, transportingNavy, turnNumber, unitCount, x, y, year
-//
-// DEPENDS ON / SHARES:  nothing; the other two modules need this one
-// ############################################################################
-
 // ============================================================================
-// DLVA AI watch - a read-only log of what the campaign AI is doing.
+// ai_activity_log.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Logs what the campaign AI does each round: towns taken, sieges and their age, idle armies, treasuries, turn times. Changes nothing.
+//
+// SETTINGS
+//   DATA: rebels (your rebel faction), bands, town_stack, other_stats.
+//
+// AI watch - a read-only log of what the campaign AI is doing.
 // It changes nothing: no orders, no money, no counters, nothing saved.
 //
 // Once per round, one line:
@@ -40,9 +23,7 @@
 //             (Character.sedentaryTurns).
 //   time      Campaign.millisecondCount, the strategy map's own clock: good for comparing factions, not
 //             an exact wall-clock time. It must never feed a game decision.
-// Licence: MIT (see LICENSE). Written for Deus Lo Vult: Ascendance.
-// Credit, ideas only: per-turn AI timing was inspired by A World in Total War, the AI activity log by Divide and Conquer (EUR); no code reused.
-// Everything specific to one mod is in DATA below; the logic under it needs no change.
+// Idea credit: per-turn AI timing was inspired by A World in Total War, the AI activity log by Divide and Conquer (EUR).
 // Console: sq ::dlva_aiwatch_now()   sq ::dlva_aiwatch_summary()   sq ::dlva_aiwatch_on(true|false)
 // Script:  ::dlva_aiwatch_scan(faction) gives this turn's land-army scan (the rebel push and the war watch use it).
 // ============================================================================

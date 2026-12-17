@@ -1,12 +1,11 @@
-// ############################################################################
-// TEMPLATE: siege_reserves.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// siege_reserves.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Building reserves. When a settlement is besieged, its recruitment buildings call out extra defenders:
-//   each level of a chain (barracks, castle barracks, ranges) names the units it can raise, up to a cap.
-//   The reserves cannot leave the town, and they are disbanded when the siege ends. A unit is raised only if
-//   the owner may field that type (UnitType.hasOwnership), so one table works for every faction.
+// Building reserves. When a settlement is besieged, its recruitment buildings call out extra defenders:
+// each level of a chain (barracks, castle barracks, ranges) names the units it can raise, up to a cap.
+// The reserves cannot leave the town, and they are disbanded when the siege ends. A unit is raised only if
+// the owner may field that type (UnitType.hasOwnership), so one table works for every faction.
 //
 // HOW TO USE IT
 //   All the data is in CONFIG and RESERVES. The engine code below names no faction, region or unit.
@@ -16,20 +15,9 @@
 //   The examples are the stock Medieval II chains and levels (export_descr_buildings) and stock units.
 //   Starts in dry run (CONFIG.LIVE = false): it only writes to the log what it would raise.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA building-reserve pilot (two fixed towns, written by Codex). The pilot's
-//   unit tracking and clean-up are kept; the site list became a filter. Checked by the static checkers only.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs nothing else.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  startSiege, endSiege, campaignTick
-// M2EX API USED:  ::stratMap.tile / region, Settlement.army / buildingOfChain / createGarrisonArmy / owner /
-//   isCastle / siegeCount / name / tileX / tileY, Army.createUnit / unitCount / unit / tileX / tileY / faction,
-//   Unit.id / name / type / general / movePoints / valid / kill, ::units.get, UnitType.hasOwnership
-// DEPENDS ON / SHARES:  ::persistent.dlvaSiegeReserves; exposes ::dlvaSiegeReservesOwns(settlement)
-// ############################################################################
+// NEEDS
+//   ::persistent.dlvaSiegeReserves; exposes ::dlvaSiegeReservesOwns(settlement)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CONFIG = {

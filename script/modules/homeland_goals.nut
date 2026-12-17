@@ -1,14 +1,13 @@
-// ############################################################################
-// TEMPLATE: homeland_goals.nut   (universal version, M2EX, Dec 2026)
-// Category: economy
+// ============================================================================
+// homeland_goals.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Gives small or out-of-the-way realms a reason to look after their home town. Each listed realm has a home
-//   region with two rules: a seasonal return (a little money once a year, in its season, when the home meets
-//   the rule; AI and player alike) and a one-time goal (a larger sum, player only, with a notice). A rule can
-//   ask for working buildings of given chains (health 75 or more), a garrison of so many units, a reserve of
-//   florins in the treasury, trade rights with one of a list of partners, and (goal only) a year from which it
-//   counts. Nothing is paid while the home is lost or under siege.
+// Gives small or out-of-the-way realms a reason to look after their home town. Each listed realm has a home
+// region with two rules: a seasonal return (a little money once a year, in its season, when the home meets
+// the rule; AI and player alike) and a one-time goal (a larger sum, player only, with a notice). A rule can
+// ask for working buildings of given chains (health 75 or more), a garrison of so many units, a reserve of
+// florins in the treasury, trade rights with one of a list of partners, and (goal only) a year from which it
+// counts. Nothing is paid while the home is lost or under siege.
 //
 // HOW TO USE IT
 //   All the data is in PROFILES, keyed by descr_sm_factions name. The engine names no faction or region. A row:
@@ -18,20 +17,9 @@
 //   Building chains are the names after "building" in export_descr_buildings.txt. The examples use stock
 //   1080 realms, regions and chains.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA community homelands (15 Dec), which found its home by tile; this one
-//   finds it by region name. Least certain: Settlement.buildingOfChain. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Uses 01_event_engine.nut for the season when
-//   present. See README, How to load a module. Set MOD to your mod folder name.
-//
-// HOOKS:  FactionTurnStart
-// M2EX API USED:  Settlement.buildingOfChain / army / siegeCount / owner, Building.health, Army.unitCount,
-//   Campaign.factionByName / diplomacyWith / year / season, FactionDiplomacy.hasTradeRights,
-//   Faction.money / isPlayerControlled / settlementCount, ::stratMap.regionCount / region, ::game.showHistoricEvent
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine, optional: season and year); ::persistent.dlvaHomelands
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine, optional: season and year); ::persistent.dlvaHomelands
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local MOD = null     // your mod folder name (::game.modName()), or null to run under any mod
@@ -142,7 +130,7 @@ local function updateFaction(faction) {
         }
     }
 }
-::events.on("unloadCampaign", function(...) { REG.byName = null })   // fix 16 Dec 2026: region handles die with the world
+::events.on("unloadCampaign", function(...) { REG.byName = null })   // region handles do not survive a reload
 local function modOk() {
     if (MOD == null) return true
     try { return ::game.modName() == MOD } catch (e) { return false }

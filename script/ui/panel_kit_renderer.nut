@@ -1,12 +1,12 @@
 // ############################################################################
-// TEMPLATE: ui/panel_kit_renderer.nut - daRg renderer for the ::dlvaUI panel kit (modules/00_panel_kit.nut).
+// ui/panel_kit_renderer.nut - daRg renderer for the ::dlvaUI panel kit (modules/00_panel_kit.nut).
 // LOAD: <game>\script\ui\. The module registers ::uiTools.dlvaCompat = { module = "ui.panel_kit_renderer", ctl = ::dlvaUI };
 // the stock ui/tools.nut requires that module and calls it with ctl, and its overlay draws over the native UI.
 // Needs hud.keepScene(true) in ui/main.nut when the game runs the classic UI (see ui_main_patch.md).
 // ############################################################################
 
-// DLVA UI overlay (script/ui/panel_kit_renderer.nut), loaded by ui/tools.nut for the tool that
-// script/modules/00_panel_kit.nut registers in ::uiTools. Every frame it runs the DLVA screens
+// UI overlay (script/ui/panel_kit_renderer.nut), loaded by ui/tools.nut for the tool that
+// script/modules/00_panel_kit.nut registers in ::uiTools. Every frame it runs the registered screens
 // through ::dlvaUI and draws what they recorded: rectangles, boxes, images, text (free, aligned or
 // wrapped) and hot spots (click, hover tooltip in the game's own tooltip box, mouse wheel).
 // Keep the window and launcher in view on both wide and narrow displays.

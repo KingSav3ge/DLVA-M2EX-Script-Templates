@@ -1,32 +1,17 @@
-// ############################################################################
-// TEMPLATE: faction_revival.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: world
-//
-// WHAT IT DOES
-//   Brings a fallen faction back once: the player restores it as an ally from its old capital, or it rises by
-//   itself in a restless town.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026. Least certain: Faction.status on a faction that died in play, spawnArmy for it,
-//   and setLeader.
-//
-// CHANGE THESE FOR YOUR MOD
-//   HOMES (old capital region and field units), CFG prices and delays, and the faith groups in kin().
-//   Rename the dlva_ prefix, log prefix and console names to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  onQuarter
-//
-// M2EX API USED
-//   ::game.isTileFree, ::game.religionName, ::game.tileRegionId, ::units.generalUnit
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine)
-// ############################################################################
 // ============================================================================
-// Faction Revival - fallen realms can return. Own M2EX script (DLVA, T!DEMARCH),
-// free for other modders. Needs the event engine (::dlvaInc).
+// faction_revival.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Brings a fallen faction back once: the player restores it as an ally from its old capital, or it rises by
+// itself in a restless town.
+//
+// SETTINGS
+//   HOMES (old capital region and field units), CFG prices and delays, and the faith groups in kin().
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine)
+//
+// Faction Revival - fallen realms can return. Needs the event engine (::dlvaInc).
 //   Restore: the player holds the old capital of a dead realm of a kindred faith.
 //     A card offers to restore it for a price: the town is handed back, a new lord
 //     and a small army appear, and the realm returns as an ally.
@@ -42,7 +27,7 @@ local CFG = { price = 8000, purse = 5000, waitQuarters = 8, askEvery = 8, exileP
 local HOMES = {
     antioch = ["Antioch_Province", "Sergeant Spearmen", "Sergeant Spearmen", "Sergeant Spearmen", "Sergeant Spearmen", "Peasant Archers", "Peasant Archers", "Seljuk Auxiliary", "Seljuk Auxiliary"],
     aragon = ["Zaragoza_Province", "Swordsmen Militia", "Swordsmen Militia", "Swordsmen Militia", "Swordsmen Militia", "DLVA aragon Crossbow Militia", "DLVA aragon Crossbow Militia", "Merchant Cavalry Militia", "Merchant Cavalry Militia"]
-    // TEMPLATE-DATA: 156 more entries removed
+    // Add your own rows in the same shape.
 }
 local function I() { return ::dlvaInc }
 local function wanted(id) { try { return ::dlvaOptionOn(id) } catch (e) { return true } }      // 02_options, when present

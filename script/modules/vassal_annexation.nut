@@ -1,30 +1,17 @@
-// ############################################################################
-// TEMPLATE: vassal_annexation.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   A lord can take a long-loyal vassal into his own realm: years of homage, its trust and its size decide, its lords may refuse; AI lords take in small vassals now and then.
-//
-// NOT YET TESTED IN GAME
-//   Written on 16 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   CFG years, standing, prices and chances. The page joins a panel called "realm": change parent and icon, or drop parent.
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the quarter step of the event engine; the panel draw call
-//
-// M2EX API USED
-//   ::Campaign.current
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
-// ############################################################################
 // ============================================================================
+// vassal_annexation.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// A lord can take a long-loyal vassal into his own realm: years of homage, its trust and its size decide, its lords may refuse; AI lords take in small vassals now and then.
+//
+// SETTINGS
+//   CFG years, standing, prices and chances. The page joins a panel called "realm": change parent and icon, or drop parent.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
+//
 // Annexation of vassals - a lord can fold a long-loyal vassal into his own realm.
-// Own M2EX script (DLVA, T!DEMARCH), free for other modders.
+//
 // Needs the event engine (::dlvaInc) and the panel kit (::dlvaUI.kit).
 //   Vassal: a realm whose protector is the lord (Faction.protectorId).
 //   Ready: a vassal for CFG.years years, thinking well enough of its lord

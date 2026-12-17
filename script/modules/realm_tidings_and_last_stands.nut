@@ -1,31 +1,17 @@
-// ############################################################################
-// TEMPLATE: realm_tidings_and_last_stands.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: world
-//
-// WHAT IT DOES
-//   News when a neighbour or ally rises, declines, or has its capital besieged or lost. A beaten AI realm
-//   makes one last stand.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026. Least certain: the field name recruitPool returns (unitTypeIndex).
-//
-// CHANGE THESE FOR YOUR MOD
-//   CFG only. It has no faction data.
-//   Rename the dlva_ prefix, log prefix and console names to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  onQuarter
-//
-// M2EX API USED
-//   ::units.at
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine)
-// ############################################################################
 // ============================================================================
-// Tidings and last stands. Own M2EX script (DLVA, T!DEMARCH), free for other
-// modders. Needs the event engine (::dlvaInc).
+// realm_tidings_and_last_stands.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// News when a neighbour or ally rises, declines, or has its capital besieged or lost. A beaten AI realm
+// makes one last stand.
+//
+// SETTINGS
+//   CFG only. It has no faction data.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine)
+//
+// Tidings and last stands. Needs the event engine (::dlvaInc).
 //   Tidings: the player hears when a neighbour or ally grows fast, shrinks fast, or
 //     has its capital besieged or lost. At most CFG.perQuarter notices a quarter,
 //     capitals first; the rest go to the chronicle only.

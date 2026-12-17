@@ -1,45 +1,23 @@
-// ############################################################################
-// TEMPLATE: dated_disasters.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: world
-//
-// WHAT IT DOES
-//   Dated localized disasters (example: an earthquake) with a rising per-quarter chance over a window,
-//   reload-safe saved rolls, damage by exposure tier, and a paid repair card.
-//
-// CHANGE THESE FOR YOUR MOD
-//   SHOCKS rows (date, window, tiers of settlements, damage), MOD gate.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  FactionTurnStart, campaignTick, turnChanged
-//
-// M2EX API USED
-//   .buildingOfChain, .displayName, .eventCounter, .faction, .factionCount, .isOpen,
-//   .isPlayerControlled, .modName, .money, .population, .raiseEvent, .region, .regionCount, .season,
-//   .settlement, .showHistoricEvent, .turmoil, .year, ::events.on, ::game.eventCounter, ::game.faction,
-//   ::game.factionCount, ::game.modName, ::game.showHistoricEvent, ::persistent.dlvaShocks,
-//   ::stratMap.region, ::stratMap.regionCount, c.season, c.year
-//
-// DEPENDS ON / SHARES:  ::dlvaSettlementsDamage, ::dlvaShocksVolatile, ::persistent.dlvaShocks
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
 // ============================================================================
-// DLVA Shocks - donor mechanic 3 (localized disasters) and the README's
-// "high-likelihood occurrence" rule. First and only entry: the Levant
+// dated_disasters.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Dated localized disasters (example: an earthquake) with a rising per-quarter chance over a window,
+// reload-safe saved rolls, damage by exposure tier, and a paid repair card.
+//
+// SETTINGS
+//   SHOCKS rows (date, window, tiers of settlements, damage), MOD gate.
+//
+// NEEDS
+//   ::dlvaSettlementsDamage, ::dlvaShocksVolatile, ::persistent.dlvaShocks
+//
+// Dated disasters that strike one place. The example entry: the Levant
 // earthquake of 20 May 1202. Later dated shocks are new rows in SHOCKS.
 //
 // Clock: the engine's own (Campaign.year / season; winter Q1, spring Q2,
 // summer Q3, autumn Q4). Turn 0 = 1180-Q3. One check per quarter.
 //
-// Occurrence (README "Quarterly" profile): the window opens 20 quarters before
+// Occurrence : the window opens 20 quarters before
 // the historical quarter. Per-quarter chance 4%, 7%, 10%, 13%, 16% for each
 // year-band (4 checks each), then 60% in the historical quarter = 95.24% over
 // the window. The roll is saved per quarter, so a reload cannot re-roll it.
@@ -118,7 +96,7 @@ local function note(text) {
 // ---------------------------------------------------------------- game access
 local function active() { try { return ::game.modName() == MOD } catch (e) { return true } }
 local function campaign() { try { return ::Campaign.current() } catch (e) { return null } }
-// 12-15: the shared turn-counter clock of dlva_01_incidents (the engine's season did not run forward)
+// the shared turn-counter clock of 01_event_engine
 local function quarterNow() { try { return ::dlvaInc.quarter() } catch (e) { return -1 } }
 local function qLabel(q) { try { return ::dlvaInc.label(q) } catch (e) {} return q < 0 ? "-" : S(q / 4) + "-Q" + S(q % 4 + 1) }
 local function isPlayer(f) { try { return f.isPlayerControlled == 1 || f.isPlayerControlled == true } catch (e) { return false } }
@@ -164,7 +142,7 @@ local function chanceFor(sh, q) {
     if (d <= 0 && d > -step) return PEAK   // the turn that spans the historical quarter
     if (d < 0 || d > 20) return -1         // outside the window
     local p = BANDS[(20 - d) / 4 < 5 ? (20 - d) / 4 : 4]
-    // 12-15: one roll now stands for `step` quarters; keep the chance over the window the same
+    // one roll now stands for `step` quarters; keep the chance over the window the same
     local miss = 1.0
     for (local i = 0; i < step; i++) miss = miss * (100 - p) / 100.0
     return (100.0 - miss * 100.0 + 0.5).tointeger()

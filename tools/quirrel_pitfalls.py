@@ -1,11 +1,11 @@
-"""Static check for the Quirrel/M2EX mistakes that broke DLVA modules at compile or run time.
+"""Static check for the Quirrel/M2EX mistakes that break scripts at compile or run time.
 usage: python quirrel_pitfalls.py FILE.nut [...]      exit 1 if anything is found.
 Not a parser: it reports lines to look at. Run nut_lint.py and freevars.py too.
 Checks:
   base       'base' as identifier, parameter or table key (reserved word; the whole module fails to compile;
-             DLVA's grain v4 died on 'base = ...' inside a table, which older checks missed)
+             this also catches 'base = ...' inside a table)
   find       .find( on a string or array (Quirrel has .indexof; .find throws, often silently inside try)
-  seaaccess  Faction.hasSeaAccess (read false for every faction in DLVA; test the settlements for a port)
+  seaaccess  Faction.hasSeaAccess (always reads false; test the settlements for a port)
   onestring  runScriptCommand("one string") (it takes two: the command, and the rest of the line)
   delete     'delete t[k]' (refused by M2EX; use t.$rawdelete(k))
   campaign   ::campaign.<x> (there is no root campaign table; use ::Campaign.current())

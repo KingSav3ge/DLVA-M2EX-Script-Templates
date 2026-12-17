@@ -1,4 +1,4 @@
-"""TEMPLATE: move settlement blocks between factions in descr_strat.txt (DLVA ownership passes).
+"""Move settlement blocks between factions in descr_strat.txt.
 usage: python strat_move_settlements.py LIVE_descr_strat.txt OUT_descr_strat.txt cfg.json
 cfg.json:
   {"move": {"<Region_Province>": "<new_owner_faction>", ...},

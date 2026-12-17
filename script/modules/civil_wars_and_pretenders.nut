@@ -1,7 +1,9 @@
 // ============================================================================
+// civil_wars_and_pretenders.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
 // Civil Wars and Pretenders - a disloyal great lord with a large army may rise
-// against his ruler and claim the crown. Own M2EX script (DLVA, T!DEMARCH), free
-// for other modders. Needs the event engine (::dlvaInc, dlva_01_incidents.nut).
+// against his ruler and claim the crown. Needs the event engine (01_event_engine).
 //
 // The engine cannot create factions, so a rising borrows a dormant faction slot of
 // the same faith (descr_strat dead_until_resurrected, see SLOTS) for as long as it lasts.

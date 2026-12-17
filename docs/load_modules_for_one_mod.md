@@ -2,9 +2,9 @@
 
 `script/modules` sits in the game folder, so every mod on the computer shares it. The stock `script/main.nut`
 loads every file there, whatever mod is running. A module without a check of its own therefore also acts in other
-people's mods. In one log, DLVA modules changed unit ownership and opened diplomacy while another mod was running.
+people's mods. I've seen mine change unit ownership while another mod was running.
 
-The safest fix is one check in `script/main.nut`. **Written on 14 Dec 2026 and not yet tested in game.**
+The safest fix is one check in `script/main.nut`. I haven't tested it in game yet.
 
 Put this above `loadMods`:
 

@@ -1,5 +1,5 @@
 @echo off
-rem TEMPLATE: one-command rollback shipped next to a script-module stage.
+rem One-command rollback shipped next to a script-module stage.
 rem Restores replaced modules from .\backup and deletes modules the stage added. Run with the game closed.
 set M=<C:\Program Files (x86)\Steam\steamapps\common\Medieval II Total War>\script\modules
 set W=%~dp0

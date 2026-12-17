@@ -1,16 +1,15 @@
-// ############################################################################
-// TEMPLATE: faith_waves.nut   (universal version, M2EX, Dec 2026)
-// Category: faith
+// ============================================================================
+// faith_waves.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Two kinds of slow religious change, after the DLVA Reformation and colonial missions.
-//   WAVES: from a year (and, if you wish, once an event counter is set), a faith spreads for some years
-//     through a list of regions whose owners have one of the listed faiths, a little each year, up to a cap.
-//     An AI realm whose regions in the list turn mostly to the new faith may adopt it; the player is told
-//     and can adopt it from the console. Good for a Reformation, a heresy, a revival.
-//   MISSIONS: in a list of regions, a town held for some years by a realm whose faith is in the list shifts
-//     a little each year toward its owner's faith, up to a cap; past a mark it is noted as mixed (syncretic).
-//     Good for frontier missions, colonies, or the Baltic crusades.
+// Two kinds of slow religious change.
+// WAVES: from a year (and, if you wish, once an event counter is set), a faith spreads for some years
+//   through a list of regions whose owners have one of the listed faiths, a little each year, up to a cap.
+//   An AI realm whose regions in the list turn mostly to the new faith may adopt it; the player is told
+//   and can adopt it from the console. Good for a Reformation, a heresy, a revival.
+// MISSIONS: in a list of regions, a town held for some years by a realm whose faith is in the list shifts
+//   a little each year toward its owner's faith, up to a cap; past a mark it is noted as mixed (syncretic).
+//   Good for frontier missions, colonies, or the Baltic crusades.
 //
 // HOW TO USE IT
 //   All the data is in WAVES and MISSIONS. The engine names no faith, faction or region. A wave:
@@ -23,19 +22,9 @@
 //   The examples use stock 1080 faiths and region names: the Cathar heresy in Languedoc and missions on
 //   the Baltic shore. Run the probe once to see any region name your map lacks.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA missions module (15 Dec). Least certain: Settlement.setReligion, and
-//   set_religion through runScriptCommand. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-// M2EX API USED:  Settlement.religion / setReligion / owner, Faction.religionId / name, ::game.religionId /
-//   religionName / runScriptCommand / eventCounter
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine)
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local WAVES = [

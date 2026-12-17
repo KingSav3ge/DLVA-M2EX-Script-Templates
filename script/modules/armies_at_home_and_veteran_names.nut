@@ -1,31 +1,17 @@
-// ############################################################################
-// TEMPLATE: armies_at_home_and_veteran_names.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: world
-//
-// WHAT IT DOES
-//   Field armies in their own land slowly refill their ranks for pay, for every realm, and veteran regiments earn a name.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   CFG share, floor and chevrons, and MOD (your mod folder name).
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the quarter step of the event engine
-//
-// M2EX API USED
-//   ::game.modName
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present)
-// ############################################################################
 // ============================================================================
+// armies_at_home_and_veteran_names.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Field armies in their own land slowly refill their ranks for pay, for every realm, and veteran regiments earn a name.
+//
+// SETTINGS
+//   CFG share, floor and chevrons, and MOD (your mod folder name).
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present)
+//
 // The Host - armies in their own land slowly refill their ranks, and veteran
-// regiments earn a name. Own M2EX script (DLVA, T!DEMARCH), free for other
-// modders. Needs the event engine (::dlvaInc); switches from dlva_02_options.
+// regiments earn a name. Needs the event engine (::dlvaInc); switches from 02_options.
 //   Refill: once a quarter, a field army standing in a region of its own realm, not
 //   besieging and not a fleet, gets back a small share of its full strength. Every
 //   man is paid for at his unit's recruitment price. Mercenaries and bodyguards get none.

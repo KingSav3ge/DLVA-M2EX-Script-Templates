@@ -1,13 +1,12 @@
-// ############################################################################
-// TEMPLATE: opening_book.nut   (universal version, M2EX, Dec 2026)
-// Category: ui
+// ============================================================================
+// opening_book.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   A short illustrated book that opens once, on the first turn of a new campaign: a few chapters on the
-//   world at the start date and what the coming age may hold, with Previous / Next and "Begin your reign".
-//   Chapters can be limited to some factions. Other modules may add a page of notes ("Your neighbours") by
-//   appending lines to ::openingBookNotes before the book opens. Without the panel kit the same text is shown
-//   as the game's own scrolls. Loading a save never opens it again; the console can.
+// A short illustrated book that opens once, on the first turn of a new campaign: a few chapters on the
+// world at the start date and what the coming age may hold, with Previous / Next and "Begin your reign".
+// Chapters can be limited to some factions. Other modules may add a page of notes ("Your neighbours") by
+// appending lines to ::openingBookNotes before the book opens. Without the panel kit the same text is shown
+// as the game's own scrolls. Loading a save never opens it again; the console can.
 //
 // HOW TO USE IT
 //   All the text is in BOOK and CHAPTERS. The engine code below names no faction, place or date. A chapter:
@@ -15,19 +14,10 @@
 //     takes at the panel width, for spacing), factions = ["name", ...] (optional: only for these realms)
 //   The example is written for the stock Medieval II 1080 campaign.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA prologue (13 Dec). The first-turn test (Campaign.turnNumber and a flag
-//   in ::persistent) is new. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Uses 00_panel_kit.nut (::dlvaUI) when present.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  ::dlvaUI.onFrame (00_panel_kit); campaignTick when there is no panel kit
-// M2EX API USED:  Campaign.turnNumber, ::game.modName / showHistoricEvent / localFaction, ::persistent
-// DEPENDS ON / SHARES:  ::dlvaUI (00_panel_kit, optional); reads and clears ::openingBookNotes and
+// NEEDS
+//   ::dlvaUI (00_panel_kit, optional); reads and clears ::openingBookNotes and
 //   ::dlvaAgeNote (the opening notes of ai_personalities.nut)
-// ############################################################################
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local BOOK = {

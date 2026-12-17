@@ -1,54 +1,32 @@
-// ############################################################################
-// TEMPLATE: grain_and_famine.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   Grain stores, shortage and famine stages judged against each town's own learned seasonal normal,
-//   paid relief, delivery contracts drawn at signing (reload-safe), displacement along protected routes.
-//
-// CHANGE THESE FOR YOUR MOD
-//   Costs, caps, AI odds. Lesson: `base` cannot be a table key or identifier in Quirrel (v4 failed to
-//   compile); the field is called norm.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  campaignTick
-//
-// M2EX API USED
-//   .factionById, .famineThreat, .farmingLevel, .harvestSuccess, .money, .population, .region,
-//   .siegeCount, .turmoil, ::events.on
-//
-// DEPENDS ON / SHARES:  ::dlvaInc
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
 // ============================================================================
-// DLVA Grain v4 - donor mechanics 4, 11, 15, 16.
-// v4.1: the per-season normal is stored as `norm` (`base` is reserved and broke compiling).
-// v4 (2026-12-09, after the first launch: ~200 towns rationing by turn 2):
-//   harvests are judged against each town's OWN normal for that season, learned
-//   over its first year (a northern town's usual poor winter is not a shortage);
-//   famine counts only when it is new (threat rises to 2+); AI towns take up a
-//   shortage at the catalogue's 13% per season.
+// grain_and_famine.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Grain stores, shortage and famine stages judged against each town's own learned seasonal normal,
+// paid relief, delivery contracts drawn at signing (reload-safe), displacement along protected routes.
+//
+// SETTINGS
+//   Costs, caps, AI odds.
+//
+// NEEDS
+//   ::dlvaInc
+//
+// Harvests are judged against each town's OWN normal for that season, learned
+// over its first year (a northern town's usual poor winter is not a shortage);
+// famine counts only when it is new (threat rises to 2+); AI towns take up a
+// shortage at 13% per season.
 // Runs for EVERY settlement; uses 01_event_engine for cards, receipts,
 // promises and the chronicle.
 //
-//   15 Seasonal stores: each town keeps a grain reserve (cap 1 + farming
+//   - Seasonal stores: each town keeps a grain reserve (cap 1 + farming
 //      level / 2, at most 3). A good autumn (for that town) adds one; a poor
 //      autumn takes one if any is left.
-//    4 Crisis stages: two harvests well below the town's normal in the last
+//   - Crisis stages: two harvests well below the town's normal in the last
 //      four seasons, or a NEW famine warning (threat 2+), open a SHORTAGE. An unresolved shortage that
 //      meets famine threat 2+ becomes a FAMINE; it closes on recovery.
-//   11 Relief paid by crown or governor: buying grain costs 300-1500 florins
+//   - Relief paid by crown or governor: buying grain costs 300-1500 florins
 //      by town size; a town with a governor splits the cost with his household.
-//   16 Famine, displacement, recovery: rationing or a failed delivery during
+//   - Famine, displacement, recovery: rationing or a failed delivery during
 //      famine sends 3% of the people along a protected route (a land frontier
 //      to a town of the same owner, not under siege) to the best-fed
 //      neighbour, or into the countryside if none qualifies.
@@ -60,9 +38,8 @@
 // Log: "[GRAIN]".
 // ============================================================================
 
-// DLVA 2026-12-15: the campaign runs 2 turns a year. Turn counts in this file were written for
-// 4 turns a year; T4(n) gives the same span of years in this campaign's turns (from the
-// descr_strat timescale; 2 when it cannot be read).
+// Turn counts in this file are written for 4 turns a year; T4(n) gives the same span of years at
+// your campaign's own rate (from the descr_strat timescale; 2 when it cannot be read).
 local function dlvaTpy() {
     try { local t = ::Campaign.current().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
     return 2
@@ -74,7 +51,7 @@ local function log(m) { try { println(P + m) } catch (e) {} }
 local COOLDOWN = 10
 local CHANCE_FULL = 60, CHANCE_PARTIAL = 25
 local LEARN = T4(4)                        // turns of observation (a year) before a town can have a shortage
-local PLAYER_RATE = 35                     // 12-15: percent per eligible turn for the player's towns (was every time)
+local PLAYER_RATE = 35                     // percent per eligible turn for the player's towns (was every time)
 local AI_RATE = 13                         // percent per eligible season for AI-owned towns
 local function I() { return ::dlvaInc }
 local function st() { return I().store("grain", { towns = {}, forced = {} }) }
@@ -230,7 +207,7 @@ local function step(q) {
         if (!forced && (q < t.cool || t.seen <= LEARN || !(poor >= 2 || newFamine))) continue
         local mine = I().isPlayer(I().factionById(own))
         if (!forced && I().roll100() >= (mine ? PLAYER_RATE : AI_RATE)) continue
-        // 12-15: one open shortage at a time for the player
+        // one open shortage at a time for the player
         if (!forced && mine) { local busy = false; foreach (ok, ot in S.towns) if (ot.stage != "none" && ot.fid == own) busy = true; if (busy) continue }
         if (forced) S.forced.$rawdelete(k)
         t.stage = "asked"; t.asked = q; t.fid = own

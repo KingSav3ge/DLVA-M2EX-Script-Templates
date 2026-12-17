@@ -1,31 +1,18 @@
-// ############################################################################
-// TEMPLATE: realm_ledger.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ui
-//
-// WHAT IT DOES
-//   A sortable table of every town and a treasury page with this turn and last turn. Read-only.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   COLS, IN and OUT. Supply an icon named tab_ledger, or change the icon field.
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the panel draw call
-//
-// M2EX API USED
-//   ::stratMap.moveCamera
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit)
-// ############################################################################
 // ============================================================================
+// realm_ledger.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// A sortable table of every town and a treasury page with this turn and last turn. Read-only.
+//
+// SETTINGS
+//   COLS, IN and OUT. Supply an icon named tab_ledger, or change the icon field.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit)
+//
 // Realm Ledger - every town of the realm in one sortable table, and the treasury's
 // income and costs for this turn and the last. Read-only: it changes nothing.
-// Own M2EX script (DLVA, T!DEMARCH), free for other modders.
+//
 // Needs the panel kit (::dlvaUI.kit).
 //   Press a column heading to sort, press it again to reverse. Press a town to go there.
 // Console: sq ::dlva_ledger_status()   Log: "[LEDGER]".

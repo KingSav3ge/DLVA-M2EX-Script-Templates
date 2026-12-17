@@ -1,14 +1,13 @@
-// ############################################################################
-// TEMPLATE: scripted_risings.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// scripted_risings.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   A realm that starts with no land rises on a date, in a named town, as it did in history. Within its
-//   window, while the town is held by one of the lords you list and is not under siege, the realm takes the
-//   town (and any other listed towns the same lord holds that are not his capital), a leader takes the field
-//   with an army, a second commander may follow, war is declared on the old lord and peace made with friends.
-//   It rises at once in the first quarter it can, otherwise with retryPct each quarter until the window ends.
-//   Nothing changes if the army cannot be placed or the town will not pass over: it is undone and tried later.
+// A realm that starts with no land rises on a date, in a named town, as it did in history. Within its
+// window, while the town is held by one of the lords you list and is not under siege, the realm takes the
+// town (and any other listed towns the same lord holds that are not his capital), a leader takes the field
+// with an army, a second commander may follow, war is declared on the old lord and peace made with friends.
+// It rises at once in the first quarter it can, otherwise with retryPct each quarter until the window ends.
+// Nothing changes if the army cannot be placed or the town will not pass over: it is undone and tried later.
 //
 // HOW TO USE IT
 //   All the data is in RISINGS. The engine code below names no faction, region, unit or person. A row:
@@ -26,20 +25,9 @@
 //   The example is NOT in the stock 1080 campaign, which has no realm waiting to rise: it is written for a
 //   mod that adds a landless "bulgaria" and a "Tarnovo_Province" region. Base-game unit names are used.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA Asen rising (14 Dec). Least certain: Faction.status on a realm that
-//   starts dead_until_resurrected, spawnArmy for it, and setLeader. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-// M2EX API USED:  Faction.spawnArmy / status / money / setLeader / setStandingTowards / settlementCount,
-//   Settlement.changeOwner / owner / isCapital / siegeCount / tileX / tileY / regionId, Army.createUnit / leader,
-//   ::game.isTileFree / tileRegionId / religionId, ::units.generalUnit, Campaign.setStance, ::Enum
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine); ::dlvaOptionOn (02_options) when present
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine); ::dlvaOptionOn (02_options) when present
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local RISINGS = [

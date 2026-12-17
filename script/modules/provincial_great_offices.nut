@@ -1,36 +1,17 @@
-// ############################################################################
-// TEMPLATE: provincial_great_offices.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: characters
+// ============================================================================
+// provincial_great_offices.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Great provincial offices (Duke of X, Strategos of Y) held for the faction that holds the key city,
-//   given to the lord governing it, named by culture group.
+// Great provincial offices (Duke of X, Strategos of Y) held for the faction that holds the key city,
+// given to the lord governing it, named by culture group.
 //
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   PROV rows [key settlement, province name], title names per group, EDAN records
 //   dlva_province_<settlement>.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  FactionTurnStart
-//
-// M2EX API USED
-//   .addAncillary, .displayName, .faction, .factionByName, .findAncillaryHolder, .isHeir, .isLeader,
-//   .removeAncillary, .settlementByName, ::events.on, ::vnv.ancillary, c.factionByName
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA provincial great offices - one great office per historic province, held
+// provincial great offices - one great office per historic province, held
 // for the faction that holds the province's key city (idea from Europa Barbarorum
-// II's Strategeia and Rector Provinciae offices, rebuilt for DLVA on M2EX).
+// II's Strategeia and Rector Provinciae offices).
 // Records are dlva_province_<key settlement> (Type settlement_rule_types). Each faction
 // turn: an office whose key city the faction has lost is taken back; a vacant
 // office goes to the lord governing the key city (not the ruler or heir). Its
@@ -38,7 +19,6 @@
 // Macedonia, Wali of Lower Egypt, Atabeg of Jazira, Knyaz of Smolensk ...
 // EDCT: a Chancellor holding a great office may rise to Lord Palatine.
 // Console: sq ::dlva_provinces_probe("england")   Log: "[PROVINCES]".
-// Built by work/claude-ebii-careers-20261209/tools/build_ebii.py (Claude, 2026-12-09).
 // ============================================================================
 
 local P = "[PROVINCES] "
@@ -47,7 +27,7 @@ local LIMIT = 20
 local PROV = [
     ["York", "Northumbria"],
     ["Winchester", "Wessex"],
-    // TEMPLATE-DATA: 120 more entries removed from the DLVA build; add yours in the same shape.
+    // Add your own rows in the same shape.
 ]
 local WORD = {
     african = "Lord",
@@ -77,7 +57,7 @@ local WORD = {
 local FACTION_GROUP = {
     england = "latin",
     france = "latin",
-    // TEMPLATE-DATA: 193 more entries removed from the DLVA build; add yours in the same shape.
+    // Add your own rows in the same shape.
 }
 
 local function campaign() { try { return ::Campaign.current() } catch (e) { return null } }

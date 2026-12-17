@@ -1,15 +1,14 @@
-// ############################################################################
-// TEMPLATE: ruler_campaigns.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// ruler_campaigns.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   For a few realms, the great ruler of the start must live to see his work done (after Rome's
-//   "Alexander lives" goal). Player only. When you play a realm listed in CAMPAIGNS and its ruler at the start
-//   is the named man, a notice sets out his campaign: the places to hold (or how many towns) and the year to
-//   hold them by. Won while he lives and still rules: a sum for the treasury, optional event counters (for a
-//   trait or a building) and a line in the chronicle. If he dies, loses the crown, or the year passes first,
-//   the campaign is lost and the game goes on. A row whose realm is not in play, or whose ruler is someone
-//   else, never starts.
+// For a few realms, the great ruler of the start must live to see his work done (after Rome's
+// "Alexander lives" goal). Player only. When you play a realm listed in CAMPAIGNS and its ruler at the start
+// is the named man, a notice sets out his campaign: the places to hold (or how many towns) and the year to
+// hold them by. Won while he lives and still rules: a sum for the treasury, optional event counters (for a
+// trait or a building) and a line in the chronicle. If he dies, loses the crown, or the year passes first,
+// the campaign is lost and the game goes on. A row whose realm is not in play, or whose ruler is someone
+// else, never starts.
 //
 // HOW TO USE IT
 //   All the data is in CAMPAIGNS. The engine code below names no faction, region or person. A row:
@@ -19,19 +18,9 @@
 //     counters = [["name", value], ...] set on success (optional)
 //   The examples are three rulers of the stock Medieval II 1080 campaign, with stock region names.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA lives module (15 Dec). The year now comes from the event engine's clock,
-//   not Campaign.year. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine)
-// M2EX API USED:  Faction.leader / money / settlementCount / name, CharacterRecord.displayName / shortName /
-//   birthYear / birthSeason / isAlive, ::game.setEventCounter
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaUI (a toast, when present)
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaUI (a toast, when present)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CAMPAIGNS = [

@@ -1,6 +1,6 @@
 # Data-script patterns that pair with the modules
 
-These are the shapes DLVA's build tools write into the mod's data files. `<...>` = placeholder.
+These are the shapes I use in the mod's data files. `<...>` = placeholder.
 
 ## 1. Hidden label trait set by script, read by EDCT triggers (generals_and_climate)
 
@@ -52,7 +52,7 @@ Every Description / EffectsDescription / GainMessage key needs a line in
 `data/text/english/export_VnVs.txt` (UTF-16 LE with BOM, CRLF):
 `{<key>}<TAB>text`. A missing key is a load error.
 
-Engine note seen in DLVA's logs: the engine looks up a trait called `immortality` at every birth and
+The engine looks up a trait called `immortality` at every birth and
 marriage. If your EDCT lacks it, add a hidden placeholder trait with that name.
 
 ## 2. Ancillary as an office or title the script hands out (military_offices, settlement_lordships, provincial_great_offices)

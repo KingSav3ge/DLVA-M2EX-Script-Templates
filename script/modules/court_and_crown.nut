@@ -1,48 +1,30 @@
-// ############################################################################
-// TEMPLATE: court_and_crown.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   Court mechanics on the incidents core: regency for under-age rulers, commander allegiance demands,
-//   estates charter when taxes are high and order falls, local worship rights, a foreign patron subsidy
-//   for a losing player.
-//
-// CHANGE THESE FOR YOUR MOD
-//   REGENT_AGE, costs, thresholds, which mechanics run. Needs 01_event_engine.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  campaignTick
-//
-// M2EX API USED
-//   .diplomacyWith, .factionById, .isNeighbourFaction, .leader, .money, .population, .region,
-//   .religionId, .settlement, .settlementCount, .standingTowards, .turmoil, ::events.on
-//
-// DEPENDS ON / SHARES:  ::dlvaInc
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
 // ============================================================================
-// DLVA Crown - donor mechanics 7, 8, 9, 12, 27 on top of 01_event_engine.
-//    7 Regency: a ruler under 16 rules through a guardian (the eldest adult
+// court_and_crown.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Court mechanics on the incidents core: regency for under-age rulers, commander allegiance demands,
+// estates charter when taxes are high and order falls, local worship rights, a foreign patron subsidy
+// for a losing player.
+//
+// SETTINGS
+//   REGENT_AGE, costs, thresholds, which mechanics run. Needs 01_event_engine.
+//
+// NEEDS
+//   ::dlvaInc
+//
+// Crown, on top of 01_event_engine.
+//   - Regency: a ruler under 16 rules through a guardian (the eldest adult
 //      male of the house with the best command). The regency ends at 16, or
 //      when the guardian dies. Recorded and announced; no forced transfer.
-//    8 Commander allegiance: a general with command 5+ and loyalty 3 or less
+//   - Commander allegiance: a general with command 5+ and loyalty 3 or less
 //      asks for his promised reward. Pay (loyalty +2) or refuse (loyalty -1).
-//    9 Estates: a realm taxing hard (half its towns high or worse) while
+//   - Estates: a realm taxing hard (half its towns high or worse) while
 //      order falls meets a demand for a charter. Granting it caps taxes at
 //      normal for two years (a promise, checked when due).
-//   12 Religious policy: a town where the ruler's faith is under half the
+//   - Religious policy: a town where the ruler's faith is under half the
 //      people asks for local worship rights. Grant (calmer, slower
 //      conversion) or enforce (faster conversion, unrest).
-//   27 Patron: a player at war who has lost more battles than won is offered
+//   - Patron: a player at war who has lost more battles than won is offered
 //      a subsidy by a friendly neighbour of the same faith, on condition the
 //      war goes on for two years (a promise).
 // Console: sq ::dlva_crown_probe()   Log: "[CROWN]".

@@ -1,48 +1,32 @@
-// ############################################################################
-// TEMPLATE: 00_panel_kit.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: core
+// ============================================================================
+// 00_panel_kit.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Immediate-mode panel kit (::dlvaUI) rebuilt on the daRg overlay after M2EX dropped ::UI. Launcher
-//   strip of medallion buttons, one window at a time, tabs, bars, wrapped text, tooltips, wheel scroll.
-//   The bar sits in the top-right corner and hides while one of the game's own large scrolls is open.
-//   Screens call kit.register({id,title,tip,icon,order,draw=function(area){...}}).
+// Immediate-mode panel kit (::dlvaUI) rebuilt on the daRg overlay after M2EX dropped ::UI. Launcher
+// strip of medallion buttons, one window at a time, tabs, bars, wrapped text, tooltips, wheel scroll.
+// The bar sits in the top-right corner and hides while one of the game's own large scrolls is open.
+// Screens call kit.register({id,title,tip,icon,order,draw=function(area){...}}).
 //
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   Art paths (data/ui_hd/<your_panels>/*.png), colours, the 1080-high design space. Pair it with
 //   ui/panel_kit_renderer.nut (the daRg renderer). File name sorts first so later modules find ::dlvaUI.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
+// NEEDS
+//   ::dlvaUI, ::uiTools
 //
-// M2EX API USED
-//   .isOpen
-//
-// DEPENDS ON / SHARES:  ::dlvaUI, ::uiTools
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA UI layer (2026-12-05, Religious War panels).
-// The M2EX build of 2026-12-04 removed the old immediate-mode script UI (::UI). This module
-// re-creates the part of that API the DLVA screens use as ::dlvaUI, and draws what they record
+// M2EX removed the old immediate-mode script UI (::UI). This module
+// re-creates the part of that API my screens use as ::dlvaUI, and draws what they record
 // on the daRg overlay layer through ::uiTools (script/ui/panel_kit_renderer.nut).
 //
-// ::dlvaUI.kit is the shared Religious War look: one launcher bar of bronze medallions in the
-// top-right corner (12-11), one window at a time (bronze-framed umber panel, faith frieze under the title),
+// ::dlvaUI.kit is the shared look: one launcher bar of bronze medallions in the
+// top-right corner , one window at a time (bronze-framed umber panel, faith frieze under the title),
 // plaque buttons and tabs, progress troughs, wrapped text, hover tooltips (the game's own tooltip
 // box) and mouse-wheel scrolling. Screens register with kit.register({ id, title, tip, icon,
 // order, draw = function(area) }) and draw inside area = { x, y, w, h }.
 //
 // Coordinates use a 1080-high design space with extra vertical room on narrow displays.
-// Art: data/ui_hd/dlva_panels/*.png (work/claude-panels-20261205/tools/make_art.py).
-// Loads first (file name sorts before every other DLVA module). Log lines start with "[DLVAUI]".
+// Art: data/ui_hd/dlva_panels/*.png (not included; supply your own).
+// Loads first (file name sorts before every other module). Log lines start with "[DLVAUI]".
 // ============================================================================
 
 local P = "[DLVAUI] "
@@ -220,7 +204,7 @@ if (!("kit" in ::dlvaUI)) {
     }
     K.toast <- function(t, frames = 300) { K.toastText = t; K.toastFrames = frames }
     // How the screens sit on the bar. A screen with a parent gets no button of its own: it opens as a page of the parent.
-    // TEMPLATE-DATA: change this table for your own screens (name, icon, tip, page = the label of its page button).
+    // change this table for your own screens (name, icon, tip, page = the label of its page button).
     local SHELF = {
         faiths = { name = "Faith", page = "Faiths of the World" },
         faithways = { parent = "faiths", page = "Ways of the Faith" }
@@ -273,7 +257,7 @@ if (!("kit" in ::dlvaUI)) {
         try { live = (U.context() & ::Enum.UiContext.campaignLive) != 0 } catch (e) {}
         if (!live) return
         local sz = U.screenSize()
-        // 12-11: one slim bar in the top-right corner instead of a column of blocks on the right edge.
+        // one slim bar in the top-right corner instead of a column of blocks on the right edge.
         // Each entry is its medallion with its name under it; no box behind it. Hover lights the
         // medallion and its name; the open screen gets a gold underline.
         local cw = 88, bh = 62, shown = K.tabs.filter(@(t) K.rootOf(t.id) == t.id), n = shown.len()
@@ -281,7 +265,7 @@ if (!("kit" in ::dlvaUI)) {
         local barOn = !K.scrollUp() || K.open != null
         if (barOn) U.box(bx, by, bw, bh, [20, 15, 11, 150], [120, 92, 58, 200], 1, 6)
         local cx = bx + 8
-        // The game's own scrolls open under this corner: give way while one is up, unless a DLVA screen is open.
+        // The game's own scrolls open under this corner: give way while one is up, unless one of your screens is open.
         if (barOn) foreach (t in shown) {
             local on = K.rootOf(K.open) == t.id
             local nm = ("name" in t) ? t.name : t.title
@@ -314,7 +298,7 @@ if (!("kit" in ::dlvaUI)) {
         K.label(("subtitle" in tab) ? tab.subtitle : "", x + 118, y + 72, w - 286, 22, 15, K.C.muted, -1)
         K.rule(x + 34, y + 101, w - 68)
         local pages = K.pages(tab.id)
-        // 12-16: up to three pages sit beside the title; more go in their own row under the rule,
+        // up to three pages sit beside the title; more go in their own row under the rule,
         // and the screen below moves down to make room.
         local pageRow = pages.len() > 3, drop = pageRow ? 46 : 0
         if (pages.len() > 1) foreach (i, p in pages) {

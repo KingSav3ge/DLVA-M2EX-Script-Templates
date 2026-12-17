@@ -1,31 +1,17 @@
-// ############################################################################
-// TEMPLATE: court_favour.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   Great lords stand high or low with the crown (a Senate stand-in): war service, loyalty, gifts and the court's requests move the score; it moves loyalty and other scripts can read it.
-//
-// NOT YET TESTED IN GAME
-//   Written on 15 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   CFG thresholds, prices and waits. The page joins a panel called "realm": change parent and icon, or drop parent.
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the quarter step of the event engine; the panel draw call
-//
-// M2EX API USED
-//   ::Campaign.current, ::Enum.DiplomaticRelation
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
-// ############################################################################
 // ============================================================================
+// court_favour.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Great lords stand high or low with the crown (a Senate stand-in): war service, loyalty, gifts and the court's requests move the score; it moves loyalty and other scripts can read it.
+//
+// SETTINGS
+//   CFG thresholds, prices and waits. The page joins a panel called "realm": change parent and icon, or drop parent.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
+//
 // Court Favour - the great lords of each realm stand high or low with the crown,
-// in place of Rome's Senate. Own M2EX script (DLVA, T!DEMARCH), free for other
-// modders. Needs the event engine (::dlvaInc) and the panel kit (::dlvaUI.kit).
+// in place of Rome's Senate. Needs the event engine (::dlvaInc) and the panel kit (::dlvaUI.kit).
 //   Who: every grown man of the ruling family and every general, in every realm.
 //   Score: 0 to 100, kept in the save. A new lord starts from his loyalty.
 //   Each season: war service (men slain since last season) and steady loyalty raise

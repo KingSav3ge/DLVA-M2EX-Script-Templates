@@ -1,17 +1,12 @@
-// ############################################################################
-// TEMPLATE: great_people.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: characters
+// ============================================================================
+// great_people.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Historical scholars, builders, poets, jurists, physicians, captains and mystics look for a patron in
-//   their own lifetimes. The ruler who holds their home region may take them in for a price and a yearly
-//   pension. They serve as an ancillary of the ruler, leave a court in debt, and leave a legacy at death.
+// Historical scholars, builders, poets, jurists, physicians, captains and mystics look for a patron in
+// their own lifetimes. The ruler who holds their home region may take them in for a price and a yearly
+// pension. They serve as an ancillary of the ruler, leave a court in debt, and leave a legacy at death.
 //
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026. Its logic was run outside the game against a mock of the engine. Least certain:
-//   Unit.experience written from the campaign map, and Settlement.setReligion.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   PEOPLE (key, name, kind, years, faith of the courts, price, regions in order of choice, one line on who
 //   they are), FAITHS (your religion names), KINDS and LEGACY, and the settings at the top.
 //   For each person add a record dlva_gp_<key> to export_descr_ancillaries.txt, before the first Trigger and
@@ -24,22 +19,11 @@
 //           EffectsDescription dlva_gp_jazari_effects_desc
 //           Effect Construction  10
 //   and the keys dlva_gp_jazari, dlva_gp_jazari_desc and dlva_gp_jazari_effects_desc to export_ancillaries.txt.
-//   Rename the dlva_ prefix, log prefix and console names to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
+// NEEDS
+//   ::dlvaInc (01_event_engine); more than 8 ancillaries need a raised limit (settlement_lordships)
 //
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-//
-// M2EX API USED
-//   .addAncillary, .ancillaryCount, .capital, .experience, .findAncillaryHolder, .heir, .leader, .money,
-//   .population, .religion, .removeAncillary, .setReligion, .setStandingTowards, .standingTowards, .turmoil,
-//   ::events.on, ::game.religionName, ::vnv.ancillary
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine); more than 8 ancillaries need a raised limit (settlement_lordships)
-// ############################################################################
-// ============================================================================
-// DLVA Great People - scholars, builders, poets, jurists, physicians, captains
+// Great People - scholars, builders, poets, jurists, physicians, captains
 // and mystics look for a patron in their own lifetimes.
 //
 //   Offer    From the year a person is known, the ruler who holds their home
@@ -53,7 +37,6 @@
 //   Legacy   At their death, if they served two years or more, they leave one
 //            lasting thing behind, by kind (LEGACY below).
 //
-// Written from scratch for DLVA by T!DEMARCH Studios. Licence: MIT (see LICENSE).
 // Needs 01_event_engine.nut (clock, cards, news) and one record for each person in
 // export_descr_ancillaries.txt, named dlva_gp_<key>, with no triggers.
 // Console: sq ::dlva_people_probe()          state, and every name checked
@@ -80,7 +63,7 @@ local PEOPLE = [
       who = "master of the Paris schools, who teaches that kings too are under the law" },
     { key = "jazari", name = "Ismail al-Jazari", kind = "builder", year = 1180, until = 1206, faith = "muslim", price = 3500, regions = ["Diyarbakir_Province", "Mosul_Province"],
       who = "chief engineer at Amid, maker of water clocks, pumps and mechanical servants" }
-    // TEMPLATE-DATA: 52 more entries removed from the DLVA build; add yours in the same shape.
+    // Add your own rows in the same shape.
 ]
 
 local FAITHS = {

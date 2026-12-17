@@ -1,34 +1,21 @@
-// ############################################################################
-// TEMPLATE: court_heir_and_council.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: world
-//
-// WHAT IT DOES
-//   Choose your heir, win over the lords or pardon the towns, and hear of new rulers abroad.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   CFG prices and waiting time. The two pages join a panel called "realm": change parent and icon to one of yours, or drop parent.
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the panel draw call; the quarter step of the event engine
-//
-// M2EX API USED
-//   none directly
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
-// ############################################################################
 // ============================================================================
+// court_heir_and_council.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Choose your heir, win over the lords or pardon the towns, and hear of new rulers abroad.
+//
+// SETTINGS
+//   CFG prices and waiting time. The two pages join a panel called "realm": change parent and icon to one of yours, or drop parent.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
+//
 // The Court - choose your heir, call the lords together, and hear of new rulers
-// abroad. Own M2EX script (DLVA, T!DEMARCH), free for other modders.
+// abroad.
 // Needs the event engine (::dlvaInc) and the panel kit (::dlvaUI.kit).
 //   Heir: any grown man of the ruling family can be named heir. The man passed over
 //   loses loyalty. The choice can be changed again after CFG.wait quarters.
-//   Abdication (12-16): a ruler of CFG.stepAge or more can step down for a grown heir.
+//   Abdication : a ruler of CFG.stepAge or more can step down for a grown heir.
 //   The heir is crowned at once; the old ruler lives on with the Retired trait and
 //   the realm gains a little calm. Once in CFG.stepWait quarters.
 //   Council: two acts, each with its own price and waiting time.

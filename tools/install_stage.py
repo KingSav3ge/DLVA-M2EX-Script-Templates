@@ -1,5 +1,5 @@
-"""TEMPLATE: hash-guarded install of a staged change, with backup, receipt and one-command rollback.
-DLVA rule set this implements: stage first; install only with the game closed; back up every file;
+"""Hash-guarded install of a staged change, with backup, receipt and one-command rollback.
+How I work: stage first; install only with the game closed; back up every file;
 refuse if the live file changed since the stage was built (rebuild the stage on the live file instead);
 print before/after hashes; give a rollback command.
 

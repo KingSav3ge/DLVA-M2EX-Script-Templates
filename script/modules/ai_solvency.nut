@@ -1,31 +1,18 @@
-// ############################################################################
-// TEMPLATE: ai_solvency.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ai
-//
-// WHAT IT DOES
-//   An AI realm deep in debt stands down the troops it cannot pay, at home, mercenaries and green troops first; hopeless debt is written down once it earns again.
-//
-// NOT YET TESTED IN GAME
-//   Written on 15 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   CFG floor, margin, share, most, keep and writeOff; MOD (your mod folder name).
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the quarter step of the event engine
-//
-// M2EX API USED
-//   ::game.modName, Faction.economyAt, Unit.kill
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present)
-// ############################################################################
 // ============================================================================
+// ai_solvency.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// An AI realm deep in debt stands down the troops it cannot pay, at home, mercenaries and green troops first; hopeless debt is written down once it earns again.
+//
+// SETTINGS
+//   CFG floor, margin, share, most, keep and writeOff; MOD (your mod folder name).
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present)
+//
 // Solvency - an AI realm deep in debt stands down troops it cannot pay.
-// Own M2EX script (DLVA, T!DEMARCH), free for other modders. Needs the event
-// engine (::dlvaInc); switch "ai_solvency" in dlva_02_options (on by default).
+// Needs the event
+// engine (::dlvaInc); switch "ai_solvency" in 02_options (on by default).
 //   Once a quarter, for every AI realm (never the player's) whose treasury is below
 //   CFG.floor and whose last full turn lost money:
 //   - It works out how much the realm must save to earn CFG.margin a turn again,

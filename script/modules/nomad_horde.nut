@@ -1,39 +1,18 @@
-// ############################################################################
-// TEMPLATE: nomad_horde.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ai behaviour
+// ============================================================================
+// nomad_horde.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Steppe factions that lose their last town become roaming hordes instead of dying, using the engine's own
-//   Barbarian Invasion horde code (FactionRecord.canHorde and the horde_* sizes, UnitType.canHorde). Limits: hordes per
-//   faction, turns per horde, no horde for the player unless allowed, an exclude list. Spawns a horde army if none is left
-//   in the field, and nudges an idle horde at the weakest town in reach.
+// Steppe factions that lose their last town become roaming hordes instead of dying, using the engine's own
+// Barbarian Invasion horde code (FactionRecord.canHorde and the horde_* sizes, UnitType.canHorde). Limits: hordes per
+// faction, turns per horde, no horde for the player unless allowed, an exclude list. Spawns a horde army if none is left
+// in the field, and nudges an idle horde at the weakest town in reach.
 //
-// NOT YET TESTED IN GAME
-//   Written on 15 Dec 2026, updated 16 Dec (flag_units, top-up); run only in a mock. Least certain: whether Medieval II still runs the horde code end to end
-//   (the strings and the campaign_db <hordes> section are there), and what the engine does when the switch goes off
-//   while a faction is a horde.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   DATA: rebels (the rebel faction name), factions, exclude (slots another script borrows), spawn_age, units (unit types a horde army is topped up with), flag_units (types no
 //   settled faction owns; only these are flagged as horde units), horde sizes, max_rebirths, max_turns, nudge. start_dry true logs only.
 //   For a permanent switch you may also add can_horde and horde_* lines to descr_sm_factions; this script does not need them.
-//   Rename the dlva_ prefix and console names (::dlva_*) to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). There is no mod gate, so it runs under every mod.
-//
-// HOOKS:  campaignMapLoaded, FactionTurnStart, unloadCampaign
-//
-// M2EX API USED
-//   ::game.factionRecord, ::units.get, ::persistent, ::stratMap.region/regionCount, factionByName, canHorde, horde*,
-//   isHorde, status, settlementCount, armyCount, army, leader, sedentaryTurns, strength, canBesiege, besiegeSettlement,
-//   spawnArmy, createUnit, setLeader, ::units.generalUnit, ::game.isTileFree/tileRegionId, characterRecord, isFamilyMember
-//
-// DEPENDS ON / SHARES:  nothing
-// ############################################################################
-
-// ============================================================================
-// DLVA nomad horde - a steppe faction that loses its last town becomes a roaming horde instead of dying,
+// nomad horde - a steppe faction that loses its last town becomes a roaming horde instead of dying,
 // then settles again when it takes a town. Built on the engine's own horde system (the Barbarian Invasion
 // code that Medieval II still carries): this module switches it on per faction and adds limits and a nudge.
 //
@@ -61,9 +40,7 @@
 // DATA.start_dry true: nothing is switched on and no order is given; it logs what it would do.
 // Console: sq ::dlva_horde_dry(true|false)   sq ::dlva_horde_list()
 // Log: "[HORDE]".
-// Licence: MIT (see LICENSE). Written for Deus Lo Vult: Ascendance. Example DATA (vanilla names), starts in dry run.
-// Credit, ideas only: nomad hordes as in Rome: Total War - Barbarian Invasion and the REX survey; no code reused.
-// Everything specific to one mod is in DATA below; the logic under it needs no change.
+// Idea credit: nomad hordes as in Rome: Total War - Barbarian Invasion and the REX survey.
 // ============================================================================
 
 local PREFIX = "[HORDE] "

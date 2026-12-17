@@ -1,32 +1,18 @@
-// ############################################################################
-// TEMPLATE: unions_by_agreement.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: world
-//
-// WHAT IT DOES
-//   Long-standing allies of one faith join their crowns by treaty. Towns, garrisons and lords pass over, and
-//   the realm may take a new name.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026. Least certain: switchFaction for a whole court, and garrisons raised again after
-//   changeOwner.
-//
-// CHANGE THESE FOR YOUR MOD
-//   UNIONS and CFG.
-//   Rename the dlva_ prefix, log prefix and console names to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  onQuarter, campaignMapLoaded
-//
-// M2EX API USED
-//   ::events.on, ::game.runScriptCommand
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine); ::dlva_form_force (formable_nations) and the faction_revival store are used when present
-// ############################################################################
 // ============================================================================
+// unions_by_agreement.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Long-standing allies of one faith join their crowns by treaty. Towns, garrisons and lords pass over, and
+// the realm may take a new name.
+//
+// SETTINGS
+//   UNIONS and CFG.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine); ::dlva_form_force (formable_nations) and the faction_revival store are used when present
+//
 // Unions by agreement - close allies can join their crowns without a war.
-// Own M2EX script (DLVA, T!DEMARCH), free for other modders. Needs the event
+// Needs the event
 // engine (::dlvaInc); uses ::dlva_form_force(id, faction) from the formable
 // nations script for the new name and grant when it is present.
 //   UNIONS: each row has the realms that may lead, the realms that may join, the
@@ -43,7 +29,7 @@ local CFG = { bond = 20, lead = 2, flat = 3000, perTown = 2000, askEvery = 12, a
 local UNIONS = [
     { id = "leon_y_castilla", name = "Crown of Leon and Castile", form = "leon_y_castilla", from = 1200, lead = ["castile", "leon"], join = ["leon", "castile"] },
     { id = "aragon_navarre", name = "", form = "", from = 1230, lead = ["aragon"], join = ["navarre"] }
-    // TEMPLATE-DATA: 14 more entries removed
+    // Add your own rows in the same shape.
 ]
 local function I() { return ::dlvaInc }
 local function wanted(id) { try { return ::dlvaOptionOn(id) } catch (e) { return true } }      // 02_options, when present

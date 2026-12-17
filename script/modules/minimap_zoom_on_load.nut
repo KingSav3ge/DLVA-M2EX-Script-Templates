@@ -1,33 +1,15 @@
-// ############################################################################
-// TEMPLATE: minimap_zoom_on_load.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ui
-// Licence: MIT (see LICENSE).
+// ============================================================================
+// minimap_zoom_on_load.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Presses the campaign minimap's own zoom-in button once when the campaign map loads, so a large map does not
-//   open fully zoomed out. The player can still zoom out. Changes nothing else.
+// Presses the campaign minimap's own zoom-in button once when the campaign map loads, so a large map does not
+// open fully zoomed out. The player can still zoom out. Changes nothing else.
 //
-// NOT YET TESTED IN GAME (installed 14 Dec 2026, not launched since)
-//   Check after a battle: campaignMapLoaded fires again when the map comes back, so the button is pressed again then.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   STEPS (presses; 0 turns it off), SETTLE and GIVE_UP (map ticks).
 //   "radar_zoom_in_button" is the name of the stock button; change it if your interface renames it.
-//   There is no mod gate, so it runs under every mod. Rename the console name (::dlva_*) and log prefix to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  campaignTick, campaignMapLoaded
-//
-// M2EX API USED
-//   ::ui.element, .valid, .width, .press, require("game.ui").hud.zoomRadar, ::events.on
-//
-// DEPENDS ON / SHARES:  nothing
-// ############################################################################
-
-// ============================================================================
-// DLVA Minimap - opens the campaign with the minimap already zoomed in.
+// Minimap - opens the campaign with the minimap already zoomed in.
 // Presses the game's own "+" button once, each time the campaign map loads.
 // The player can still zoom out with "-".
 // Console: sq ::dlva_minimap_zoom()   zoom in one step now

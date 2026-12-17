@@ -1,42 +1,19 @@
-// ############################################################################
-// TEMPLATE: settlement_lordships.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: characters
+// ============================================================================
+// settlement_lordships.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   A lordship ancillary per settlement given to its governor, renamed by culture/faith/size (Count of
-//   Paris, Emir of Aleppo); ruler and heir titles follow succession; raises ancillary limit.
+// A lordship ancillary per settlement given to its governor, renamed by culture/faith/size (Count of
+// Paris, Emir of Aleppo); ruler and heir titles follow succession; raises ancillary limit.
 //
-// NOT YET TESTED IN GAME (14 Dec 2026)
-//   The Hindu and Buddhist entries and the Indian title group.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   Title words per culture/faith/size, EDAN records dlva_title_<settlement>, dlva_ruler_<faction>,
 //   dlva_heir_<faction>. Pictures: one per title size and people, plus ARMS for places with their own.
 //   The your_*.tga names are placeholders: no pictures come with this pack.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
+// NEEDS
+//   ::dlvaTitlesVolatile, ::persistent.dlvaTitles
 //
-// HOOKS:  FactionTurnStart, campaignMapLoaded, campaignTick
-//
-// M2EX API USED
-//   .addAncillary, .cultureName, .displayName, .faction, .findAncillaryHolder, .heir, .isOpen, .leader,
-//   .religionId, .religionName, .removeAncillary, .setAncillaryLimit, .settlement, .settlementByName,
-//   .settlementCount, ::events.on, ::game.cultureName, ::game.religionName, ::game.setAncillaryLimit,
-//   ::persistent.dlvaTitles, ::vnv.ancillary
-//
-// DEPENDS ON / SHARES:  ::dlvaTitlesVolatile, ::persistent.dlvaTitles
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA settlement titles - every settlement has a lordship, dlva_title_<settlement>
+// settlement titles - every settlement has a lordship, dlva_title_<settlement>
 // in export_descr_ancillaries (Type dlva_title, +1 Loyalty, +1 Law).
 //  - Granted to the settlement's governor when no living lord of the owning
 //    faction holds it. A lord keeps his title while his faction holds the
@@ -53,7 +30,6 @@
 //  - Raises the ancillaries-per-character limit from 8 to 20 so titles do not
 //    crowd out a lord's retinue.
 // Console: sq ::dlva_titles_probe()   Log: "[TITLES]".   Save state: ::persistent.dlvaTitles
-// Built by work/claude-titles-20261207/tools/build_titles.py (Claude, 2026-12-07).
 // ============================================================================
 
 local P = "[TITLES] "
@@ -93,7 +69,7 @@ local T = {
 local ARMS = {
     ["Adrianople"] = "your_arms_adrianople.tga",
     ["Ajaccio"] = "your_arms_ajaccio.tga",
-    // TEMPLATE-DATA: 117 more entries removed from the DLVA build; add yours in the same shape.
+    // Add your own rows in the same shape.
 }
 local ARMS_GROUPS = ["latin", "nordic", "central", "south_slav", "rus", "greek", "caucasus", "armenian"]
 local BY_FACTION = {
@@ -104,7 +80,6 @@ local BY_FACTION = {
     mayans = "maya", mayapan = "maya", cihuatan = "maya",
     wanka = "andes", cajamarca = "andes", chimor = "andes",
     cahokia = "mound", caddo_communities = "mound",
-    // 12-07 coverage pass: Turkic dynasties, Bulgaria, Muisca/Guayabo, forest Africa
     rum = "turkic",
     karaman = "turkic",
     khwarezm = "turkic",

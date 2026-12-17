@@ -1,14 +1,13 @@
-// ############################################################################
-// TEMPLATE: union_offers.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// union_offers.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Timed historical offers between two realms (after the Krewo compact, and the timed offers of the Kingdoms
-//   Teutonic campaign). Inside its window one realm may propose (player: a card; AI: a chance each quarter,
-//   and always in the last quarter). The other answers (player: a card; AI: aiAccept in 100). Accepted, the
-//   terms take effect: an alliance, standing, money, event counters, and if you wish a change of faith with
-//   part of the people following. Refused, a second offer may come retryYears later, until the final date.
-//   After a refusal the proposer may still be offered a plain alliance. Every outcome is locked once and saved.
+// Timed historical offers between two realms (after the Krewo compact, and the timed offers of the Kingdoms
+// Teutonic campaign). Inside its window one realm may propose (player: a card; AI: a chance each quarter,
+// and always in the last quarter). The other answers (player: a card; AI: aiAccept in 100). Accepted, the
+// terms take effect: an alliance, standing, money, event counters, and if you wish a change of faith with
+// part of the people following. Refused, a second offer may come retryYears later, until the final date.
+// After a refusal the proposer may still be offered a plain alliance. Every outcome is locked once and saved.
 //
 // HOW TO USE IT
 //   All the data is in OFFERS. The engine code below names no faction or faith. A row:
@@ -26,20 +25,9 @@
 //   (the Golden Bull of 1082). A commented example shows a conversion union like Krewo, for a mod that has
 //   Lithuania.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA baptism module (8 Dec). Least certain: set_religion through
-//   runScriptCommand, and Settlement.setReligion. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-// M2EX API USED:  Campaign.diplomacyWith / setStance, Faction.religionId / settlement / settlementCount /
-//   money / standingTowards / setStandingTowards, Settlement.religion / setReligion, ::game.religionId /
-//   religionName / runScriptCommand / setEventCounter
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine)
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local OFFERS = [

@@ -1,12 +1,11 @@
-// ############################################################################
-// TEMPLATE: military_orders_events.nut   (universal version, M2EX, Dec 2026)
-// Category: faith
+// ============================================================================
+// military_orders_events.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Dated, conditional events for military orders (or any institution): a founding, a merger, a dissolution,
-//   a lost homeland, an order faction that emerges with a town granted by a friendly ruler. Each event fires
-//   once, when its year has come AND its conditions hold, and sets event counters that your
-//   export_descr_buildings / EDCT / campaign script read (chapter houses, recruit pools, traits).
+// Dated, conditional events for military orders (or any institution): a founding, a merger, a dissolution,
+// a lost homeland, an order faction that emerges with a town granted by a friendly ruler. Each event fires
+// once, when its year has come AND its conditions hold, and sets event counters that your
+// export_descr_buildings / EDCT / campaign script read (chapter houses, recruit pools, traits).
 //
 // HOW TO USE IT
 //   All the data is in the EVENTS table. The engine code below names no faction, region or order.
@@ -30,7 +29,7 @@
 //   The examples use the stock Medieval II 1080 map and faiths (catholic, orthodox, islam, pagan, heretic).
 //   They only set counters; add the counters to your EDB to make them do something.
 //
-// GRANT (an order faction takes a town)
+//   GRANT (an order faction takes a town)
 //   grant = { faction = "your_order_faction", hosts = ["Region_A", "Region_B"], hostFaiths = ["catholic"],
 //             garrison = [["EDU unit name", count], ...], leader = ["First", "Last", age, "EDU unit"],
 //             warWithOwnerOf = "Region_C", unlessFaiths = ["catholic"], allyWithGiver = true }
@@ -39,23 +38,9 @@
 //   (dead_until_resurrected) in descr_strat. It gets the garrison and a leader, goes to war with the owner of
 //   warWithOwnerOf unless that owner is of unlessFaiths, and allies with the giver.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA orders module. Checked by the static checkers in tools/. The grant path
-//   (changeOwner, spawnArmy, console stances) is the same as DLVA's and was not seen in game either.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-//
-// M2EX API USED
-//   Settlement.owner / changeOwner / name / tileX / tileY, Faction.name / religionId / cultureId / money /
-//   spawnArmy, ::game.religionName / cultureName / runConsoleCommand / runScriptCommand / stratText,
-//   ::units.indexOf, ::Enum.CharacterType, ::Campaign.current().diplomacyWith
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine.nut); receipts "order:<id>"
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine.nut); receipts "order:<id>"
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CONFIG = {

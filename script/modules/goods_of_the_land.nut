@@ -1,31 +1,17 @@
-// ############################################################################
-// TEMPLATE: goods_of_the_land.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   Trade goods do something for the town that works them: fish speeds growth, wine eases unrest, luxuries and cloth pay dues, a working gold or silver mine strikes coin.
-//
-// NOT YET TESTED IN GAME
-//   Written on 16 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   KIND (resource type by icon name to effect) and CFG amounts.
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the quarter step of the event engine; the panel draw call
-//
-// M2EX API USED
-//   none directly
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
-// ############################################################################
 // ============================================================================
+// goods_of_the_land.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Trade goods do something for the town that works them: fish speeds growth, wine eases unrest, luxuries and cloth pay dues, a working gold or silver mine strikes coin.
+//
+// SETTINGS
+//   KIND (resource type by icon name to effect) and CFG amounts.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaOptionOn (02_options, when present), ::dlvaUI.kit (00_panel_kit)
+//
 // Goods of the land - the trade goods of a region do something for the town that
-// works them, beside their trade value. Own M2EX script (DLVA, T!DEMARCH), free for
-// other modders. Needs the event engine (::dlvaInc); the Goods page needs the panel kit.
+// works them, beside their trade value. Needs the event engine (::dlvaInc); the Goods page needs the panel kit.
 //   Grain has its own script (dlva_grain: stores, shortages and famine).
 //   Each turn, for every town of every realm:
 //     fish                     the town grows a little faster (CFG.fish per fish, of its people)

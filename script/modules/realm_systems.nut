@@ -1,22 +1,21 @@
-// ############################################################################
-// TEMPLATE: realm_systems.nut   (universal version, M2EX, Dec 2026)
-// Category: realm
+// ============================================================================
+// realm_systems.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   The campaign systems of DLV: Battlefield Balanced (BB 4.36, by Taiji and the DLV team), rebuilt as an M2EX
-//   module with a panel. For the player's realm:
-//     Economy   a per-turn bill (towns by size, armies and agents in foreign lands, defence spending, interest),
-//               inflation when the treasury is too full, an economy score (-5 depression .. +5 boom) moved by
-//               sector crises and booms that switch event counters your EDB can read, shares that earn interest
-//               (and can be lost), loans from a bank or guild, a fee to move the capital.
-//     State     government and military points from what the realm does, with four levels that switch event
-//               counters (building gates in your EDB); AI realms see every gate open. Defence spending 1-5
-//               switches its own counters and costs money each turn.
-//     War       a troop limit by realm size (recruitment pools freeze when over), excommunicated realms lose
-//               military-order units, crusade mercenaries go home after the crusade, rebels rise in unhappy
-//               towns, home towns and the capital raise militia when besieged.
-//     World     an optional great plague and its years of turmoil, trusted allies share sight of their towns,
-//               AI money relief every so many turns.
+// The campaign systems of DLV: Battlefield Balanced (BB 4.36, by Taiji and the DLV team), rebuilt as an M2EX
+// module with a panel. For the player's realm:
+//   Economy   a per-turn bill (towns by size, armies and agents in foreign lands, defence spending, interest),
+//             inflation when the treasury is too full, an economy score (-5 depression .. +5 boom) moved by
+//             sector crises and booms that switch event counters your EDB can read, shares that earn interest
+//             (and can be lost), loans from a bank or guild, a fee to move the capital.
+//   State     government and military points from what the realm does, with four levels that switch event
+//             counters (building gates in your EDB); AI realms see every gate open. Defence spending 1-5
+//             switches its own counters and costs money each turn.
+//   War       a troop limit by realm size (recruitment pools freeze when over), excommunicated realms lose
+//             military-order units, crusade mercenaries go home after the crusade, rebels rise in unhappy
+//             towns, home towns and the capital raise militia when besieged.
+//   World     an optional great plague and its years of turmoil, trusted allies share sight of their towns,
+//             AI money relief every so many turns.
 //
 // HOW TO USE IT
 //   All the data is in the MODDER DATA block: CFG (costs, thresholds, turn counts), COUNTERS (the event counter
@@ -27,26 +26,14 @@
 //   limit and the rest still run. Turn counts are in turns: BB was balanced for 2 turns a year, like the stock
 //   campaign; set CFG.billScale to 50 on a 4-turn year.
 //
-// NOT YET TESTED IN GAME AS A UNIVERSAL VERSION
-//   The DLVA version (12-05, bill scale 12-15) loads and runs in DLVA. This version (16 Dec 2026) moves its data
-//   into the block below and fixes the random-number fallback. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). The panel uses 00_panel_kit.nut (::dlvaUI).
-//   Set CFG.MOD to your mod folder name. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  FactionTurnStart, campaignMapLoaded
-// M2EX API USED:  Faction money / settlement / army / character / capital / isExcommunicated / battlesWon /
-//   battlesLost / isNeighbourFaction / revealTile, Settlement level / buildingOfChain / buildingCount /
-//   governor / siegeCount / publicOrderLastTurn / recruitPoolFrozen / plagued / hasPort / army /
-//   createGarrisonArmy, Unit type / soldiers / isMercenary / isCrusading, Campaign crusade / checkStance /
-//   setStance / diplomacyWith, ::game.setEventCounter / eventCounter / runScriptCommand / showHistoricEvent
-// DEPENDS ON / SHARES:  ::dlvaUI (00_panel_kit, optional), ::dlvaSiegeReservesOwns (siege_reserves.nut, when
+// NEEDS
+//   ::dlvaUI (00_panel_kit, optional), ::dlvaSiegeReservesOwns (siege_reserves.nut, when
 //   present: towns it already reinforces raise no militia), ::persistent.dlvaRealm
 //
-// CREDIT: DLV: Battlefield Balanced by Taiji and the Deus Lo Vult team. The systems and their numbers are
+// CREDIT
+//   DLV: Battlefield Balanced by Taiji and the Deus Lo Vult team. The systems and their numbers are
 //   theirs; this file is a new M2EX implementation of them. Keep this credit with any copy.
-// ############################################################################
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CFG = {
@@ -357,8 +344,7 @@ local function defenceCost(usage, lvl) {
 local function rate() { return (store().econ + 5) * 2 * CFG.billScale / 100 }   // percent per turn on a share or a loan (scaled like the bill)
 
 // ---------------------------------------------------------------- economy
-// 2026-12-09 tuning (first launch: three sector crises in three turns): no sector
-// events in the first SECTOR_GRACE turns, the chance per sector is scaled to 4 turns
+// No sector events in the first SECTOR_GRACE turns, the chance per sector is scaled to 4 turns
 // a year (BB balanced it for 2), and at most one new sector event per turn.
 local function sectorStep(f) {
     local s = store()

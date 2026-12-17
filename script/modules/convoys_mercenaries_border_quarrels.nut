@@ -1,45 +1,27 @@
-// ############################################################################
-// TEMPLATE: convoys_mercenaries_border_quarrels.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   Convoys for blockaded ports, mercenary arrears, frontier incidents between neighbours, port charters
-//   that survive succession only if honoured.
-//
-// CHANGE THESE FOR YOUR MOD
-//   Costs, chance. Exposes ::dlvaGrantCharter for other modules. Needs 01_event_engine.
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  campaignTick
-//
-// M2EX API USED
-//   .armyCount, .diplomacyWith, .factionById, .isNeighbourFaction, .kill, .money, .region,
-//   .setStandingTowards, .settlement, .settlementCount, .standingTowards, .unitCount, ::events.on
-//
-// DEPENDS ON / SHARES:  ::dlvaAdopted, ::dlvaGrantCharter, ::dlvaInc
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
 // ============================================================================
-// DLVA Trade and War - donor mechanics 18, 20, 26, 28 on top of 01_event_engine.
-//   18 Convoys: a player port under blockade (trade blocked) can hire escorts
+// convoys_mercenaries_border_quarrels.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Convoys for blockaded ports, mercenary arrears, frontier incidents between neighbours, port charters
+// that survive succession only if honoured.
+//
+// SETTINGS
+//   Costs, chance. Exposes ::dlvaGrantCharter for other modules. Needs 01_event_engine.
+//
+// NEEDS
+//   ::dlvaAdopted, ::dlvaGrantCharter, ::dlvaInc
+//
+// Trade and War, on top of 01_event_engine.
+//   - Convoys: a player port under blockade (trade blocked) can hire escorts
 //      (half price where the stern-post rudder is adopted, inventions_charters_envoys)
 //      to reopen its trade for the season, or suspend traffic.
-//   20 Mercenary contracts: when the player's treasury is in debt and
+//   - Mercenary contracts: when the player's treasury is in debt and
 //      mercenary companies are owed, pay the arrears (cost per company) or
 //      release the companies that cannot be paid.
-//   26 Frontier incidents: two neighbours at peace but not allied sometimes
+//   - Frontier incidents: two neighbours at peace but not allied sometimes
 //      quarrel over a ford or toll. The player can agree a patrol line
 //      (standing up on both sides) or assert the claim (standing down).
-//   28 Port rights: charters granted by other modules (::dlvaGrantCharter)
+//   - Port rights: charters granted by other modules (::dlvaGrantCharter)
 //      survive a change of ruler only if the new ruler honours them.
 // Console: sq ::dlva_trade_war_probe()   Log: "[TRADEWAR]".
 // ============================================================================

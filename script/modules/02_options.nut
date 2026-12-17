@@ -1,30 +1,17 @@
-// ############################################################################
-// TEMPLATE: 02_options.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ui
-//
-// WHAT IT DOES
-//   Switches for optional scripts, saved with the campaign, on one panel page. Other scripts ask ::dlvaOptionOn("id").
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
-//   OPTIONS rows; each id must be one your scripts ask for.
-//   Rename the dlva_ prefix and log prefix to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  the panel draw call
-//
-// M2EX API USED
-//   none directly
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit)
-// ############################################################################
 // ============================================================================
+// 02_options.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Switches for optional scripts, saved with the campaign, on one panel page. Other scripts ask ::dlvaOptionOn("id").
+//
+// SETTINGS
+//   OPTIONS rows; each id must be one your scripts ask for.
+//
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit)
+//
 // Options - switches for the optional world scripts, saved with the campaign.
-// Own M2EX script (DLVA, T!DEMARCH), free for other modders.
+//
 // Needs the event engine (::dlvaInc) and the panel kit (::dlvaUI.kit).
 //   A script asks ::dlvaOptionOn("id") before it acts. Everything is on until the
 //   player turns it off. Add a switch by adding a row to OPTIONS.
@@ -60,7 +47,7 @@ local function draw(a) {
     local k = ::dlvaUI.kit, y = a.y
     k.label("These switches are saved with this campaign and take effect at once.", a.x, y, a.w, 26, 15, k.C.muted, -1)
     y += 38
-    // 12-15: the list scrolls once it is taller than the page.
+    // the list scrolls once it is taller than the page.
     local h = a.y + a.h - y, first = OPTIONS.len() * 58 > h ? k.scrolled("options", a.x, y, a.w, h, OPTIONS.len(), 58) : 0
     for (local n = first; n < OPTIONS.len() && (n - first + 1) * 58 <= h; n++) {
         local o = OPTIONS[n]

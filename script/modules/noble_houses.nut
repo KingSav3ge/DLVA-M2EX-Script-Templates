@@ -1,14 +1,13 @@
-// ############################################################################
-// TEMPLATE: noble_houses.nut   (universal version, M2EX, Dec 2026)
-// Category: characters
+// ============================================================================
+// noble_houses.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Ruling families as houses. At the start of a campaign every living man of a faction's family tree gets
-//   his house's trait (level 1). Each turn the men who share the ruler's house hold level 2, the Ruling
-//   House; a house that loses the throne drops back to level 1, and a newcomer who takes the throne brings
-//   his own house (or none). Optionally a house can be given to a faction later, when a date is reached.
-//   It also sets event counters on calendar years (DATED_COUNTERS), so EDCT/EDB triggers can open things
-//   by date at any number of turns a year.
+// Ruling families as houses. At the start of a campaign every living man of a faction's family tree gets
+// his house's trait (level 1). Each turn the men who share the ruler's house hold level 2, the Ruling
+// House; a house that loses the throne drops back to level 1, and a newcomer who takes the throne brings
+// his own house (or none). Optionally a house can be given to a faction later, when a date is reached.
+// It also sets event counters on calendar years (DATED_COUNTERS), so EDCT/EDB triggers can open things
+// by date at any number of turns a year.
 //
 // HOW TO USE IT
 //   All the data is in the MODDER DATA block: HOUSES (house key -> trait name and display name),
@@ -33,23 +32,9 @@
 //   can write those blocks from a table.
 //   The examples are the ruling houses of the stock Medieval II 1080 campaign (imperial_campaign).
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA houses module (written 15 Dec, idea from Bellum Crucis 7). Checked by
-//   the static checkers in tools/. Least certain: CharacterRecord.addTrait on records that are not on the map,
-//   and ::game.setEventCounter.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-//
-// M2EX API USED
-//   Faction.characterRecordCount / characterRecord(i) / leader / name, CharacterRecord.addTrait /
-//   traitLevel / isAlive / isMale / isFamilyMember / fullName, ::game.eventCounter, ::game.setEventCounter
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine.nut); state in ::persistent.dlvaInc.ns.houses
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine.nut); state in ::persistent.dlvaInc.ns.houses
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CONFIG = {

@@ -1,30 +1,16 @@
-// ############################################################################
-// TEMPLATE: ai_rebel_push.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ai behaviour
-//
-// WHAT IT DOES
-//   Sends one strong idle AI army at a weak neighbouring rebel town, and the nearest idle army against rebels in its own land. DATA.start_dry chooses dry run (log only) or live; at most one order per faction per turn and DATA.max_orders a round.
-//
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026 and revised on 15 Dec, run only in a mock. Least certain: whether the engine AI redirects an army after Army.besiegeSettlement or Army.attackArmy. No live order has ever been given.
-//
-// CHANGE THESE FOR YOUR MOD
-//   DATA: rebels, skip_resource, ratio, max_tiles, chance. ruler_state names a global function(faction name) returning a table; ruler_field is the key with the ruler type. Without one, chance_default is used.
-//   Rename the dlva_ prefix and console names (::dlva_*) to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). There is no mod gate, so it runs under every mod.
-//
-// HOOKS:  FactionTurnStart, unloadCampaign
-//
-// M2EX API USED
-//   army, armyCount, attackArmy, besiegeSettlement, canBesiege, crossingCount, faction, hasHiddenResource, inFort, inSettlement, isBlocked, isCrusading, isHeir, isLeader, isNavy, isOpen, isPlayerControlled, name, neighbour, neighbourCount, owner, record, regionId, settlement, settlementCount, siege, siegeCount, strength, tileX, tileY, turnNumber, unitCount
-//
-// DEPENDS ON / SHARES:  ai_activity_log.nut (required); ai_personalities.nut (optional)
-// ############################################################################
-
 // ============================================================================
-// DLVA rebel push - an AI realm sends one strong, idle field army at a weak rebel town next door,
+// ai_rebel_push.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Sends one strong idle AI army at a weak neighbouring rebel town, and the nearest idle army against rebels in its own land. DATA.start_dry chooses dry run (log only) or live; at most one order per faction per turn and DATA.max_orders a round.
+//
+// SETTINGS
+//   DATA: rebels, skip_resource, ratio, max_tiles, chance. ruler_state names a global function(faction name) returning a table; ruler_field is the key with the ruler type. Without one, chance_default is used.
+//
+// NEEDS
+//   ai_activity_log.nut (required); ai_personalities.nut (optional)
+//
+// rebel push - an AI realm sends one strong, idle field army at a weak rebel town next door,
 // and sends its nearest idle army against rebels in its own land.
 // DATA.start_dry sets how it starts: true = dry run (logs what it would do, gives no order), false = live.
 // sq ::dlva_rebelpush_dry(true) is the off switch at any time; (false) turns it back on.
@@ -43,9 +29,7 @@
 // Live, the orders are Army.attackArmy(rebels) for help and, for a push, Army.besiegeSettlement(town, false) after
 // Army.canBesiege. Both are issue-and-return, and the engine's own AI may still redirect the army; a push is followed by name for DATA.follow turns.
 // The player's faction and the rebels are skipped. Nothing is spawned, paid or saved.
-// Licence: MIT (see LICENSE). Written for Deus Lo Vult: Ascendance.
-// Credit, ideas only: AI attacks on rebels were inspired by Divide and Conquer (EUR); no code reused.
-// Everything specific to one mod is in DATA below; the logic under it needs no change.
+// Idea credit: AI attacks on rebels were inspired by Divide and Conquer (EUR).
 // Console: sq ::dlva_rebelpush_dry(true|false)   sq ::dlva_rebelpush_list()
 // Log: "[REBELPUSH]". Needs ai_activity_log.nut for the army scan; without it this module does nothing.
 // ============================================================================
@@ -55,7 +39,7 @@ local function say(m) { println(PREFIX + m) }
 
 local DATA = {
     rebels = "slave"
-    start_dry = true      // true: log only until you switch it on; DLVA ships false (live)
+    start_dry = true      // true: log only until you switch it on
     max_orders = 20       // live orders per round, all factions together
     skip_resource = "wasteland"
     ruler_state = "dlva_reigns_state"

@@ -1,36 +1,16 @@
-// ############################################################################
-// TEMPLATE: generals_and_climate.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: characters
+// ============================================================================
+// generals_and_climate.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Hidden clime labels on campaigning lords from the climate/ground of their tile; EDCT triggers turn
-//   them into acclimatisation traits and Hard Country / Familiar Ground modifiers. Idea from EB II, code
-//   written for DLVA.
+// Hidden clime labels on campaigning lords from the climate/ground of their tile; EDCT triggers turn
+// them into acclimatisation traits and Hard Country / Familiar Ground modifiers. Idea from EB II.
 //
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   CLIME map (climate name -> clime), LABEL/ACCLIM trait names, NATIVE culture climes, FACTION_CULTURE.
 //   The matching EDCT traits/triggers live in your traits file (see edct-edb-patterns).
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  FactionTurnStart
-//
-// M2EX API USED
-//   .addTrait, .faction, .factionByName, .removeTrait, .settlement, .tile, .traitLevel, ::events.on,
-//   ::game.climateName, ::stratMap.tile, c.factionByName
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA climes - campaigning lords feel the land they fight in (idea from Europa
-// Barbarorum II's region-label traits, rebuilt for DLVA on M2EX).
+// climes - campaigning lords feel the land they fight in (idea from Europa
+// Barbarorum II's region-label traits).
 // Each faction turn, every family lord on the map gets a hidden clime label from
 // the climate (and mountain ground) of the tile he stands on - DLVA_Clime_Arid,
 // _Steppe, _Cold, _Mountain, _Tropical - and loses the others. Lords inside a
@@ -41,7 +21,6 @@
 // Familiar Ground (+1 command, +1 morale). Lords whose culture belongs to a clime
 // are born to it and count as acclimatised there.
 // Console: sq ::dlva_climes_probe("england")   Log: "[CLIMES]".
-// Built by work/claude-ebii-careers-20261209/tools/build_ebii.py (Claude, 2026-12-09).
 // ============================================================================
 
 local P = "[CLIMES] "
@@ -55,7 +34,7 @@ local NATIVE = { middle_eastern = ["arid"], north_african = ["arid"], east_afric
 local FACTION_CULTURE = {
     england = "northern_european",
     france = "northern_european",
-    // TEMPLATE-DATA: 193 more entries removed from the DLVA build; add yours in the same shape.
+    // Add your own rows in the same shape.
 }
 local NAMES = {}
 

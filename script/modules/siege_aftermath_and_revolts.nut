@@ -1,44 +1,26 @@
-// ############################################################################
-// TEMPLATE: siege_aftermath_and_revolts.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
-//
-// WHAT IT DOES
-//   Settlement aftermath on the incidents core: post-siege cards, market reopening, lasting damage,
-//   revolt stages, winter quarters. Every change is detected by comparing this quarter with the saved
-//   last quarter.
-//
-// CHANGE THESE FOR YOUR MOD
-//   Costs, thresholds, wall chain names (core_building, castle).
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  campaignTick
-//
-// M2EX API USED
-//   .armyCount, .buildingOfChain, .factionById, .farmingLevel, .leader, .money, .region, .settlement,
-//   .siegeCount, .tile, .turmoil, ::events.on, ::stratMap.tile
-//
-// DEPENDS ON / SHARES:  ::dlvaInc, ::dlvaSettlementsDamage
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
 // ============================================================================
-// DLVA Settlements - donor mechanics 17, 19, 21, 23, 25 on top of 01_event_engine.
-//   21 After a siege: a town that changes hands, or is relieved, gets one card.
-//   17 Market reopening: a captured town's market stays shut for a season
+// siege_aftermath_and_revolts.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
+//
+// Settlement aftermath on the incidents core: post-siege cards, market reopening, lasting damage,
+// revolt stages, winter quarters. Every change is detected by comparing this quarter with the saved
+// last quarter.
+//
+// SETTINGS
+//   Costs, thresholds, wall chain names (core_building, castle).
+//
+// NEEDS
+//   ::dlvaInc, ::dlvaSettlementsDamage
+//
+// Settlements, on top of 01_event_engine.
+//   - After a siege: a town that changes hands, or is relieved, gets one card.
+//   - Market reopening: a captured town's market stays shut for a season
 //      unless its new owner grants dues relief.
-//   23 Lasting damage: a town damaged three times in five years (siege
+//   - Lasting damage: a town damaged three times in five years (siege
 //      captures and earthquakes) has impaired fields until someone pays to repair.
-//   25 Local revolt stages: two low-order seasons open a case; it can calm,
+//   - Local revolt stages: two low-order seasons open a case; it can calm,
 //      be suppressed, or end in rebel rule and a later recapture.
-//   19 Winter quarters: in winter, a player field army standing in its own
+//   - Winter quarters: in winter, a player field army standing in its own
 //      land outside a town asks for paid billets.
 // Every state change is detected by comparing this quarter with the saved
 // last quarter, so it never depends on event payload fields.

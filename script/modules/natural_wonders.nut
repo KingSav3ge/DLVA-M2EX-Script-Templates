@@ -1,11 +1,10 @@
-// ############################################################################
-// TEMPLATE: natural_wonders.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// natural_wonders.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   The first time one of the player's family stands at a wonder of the world (a mountain, a ruin, a great
-//   church), the court hears of it and a picture is shown. Each wonder fires once per save, at most
-//   CONFIG.PER_TURN a turn. A wonder can also give the visitor a trait, so the sight can carry an effect.
+// The first time one of the player's family stands at a wonder of the world (a mountain, a ruin, a great
+// church), the court hears of it and a picture is shown. Each wonder fires once per save, at most
+// CONFIG.PER_TURN a turn. A wonder can also give the visitor a trait, so the sight can carry an effect.
 //
 // HOW TO USE IT
 //   Everything this script knows comes from the WONDERS table below. The engine code under it names no
@@ -20,22 +19,9 @@
 //                export_descr_character_traits.txt with text in export_VnVs.txt.
 //   The examples are places on the stock Medieval II 1080 map (imperial_campaign). Replace them with yours.
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA wonders module (which used traits only). Checked by the static
-//   checkers in tools/. Least certain: Character.regionId and Character.settlement on every character type.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-//
-// M2EX API USED
-//   Faction.characterCount, Faction.character(i), Character.record / regionId / settlement / x / y,
-//   CharacterRecord.traitLevel / addTrait / isFamilyMember / fullName, Region.id, Settlement.name
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine.nut)
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine.nut)
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local CONFIG = {

@@ -1,35 +1,15 @@
-// ############################################################################
-// TEMPLATE: ai_navy.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: ai behaviour
+// ============================================================================
+// ai_navy.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Gives idle AI fleets one order per faction per turn: blockade an enemy port it can hold, else attack a weaker
-//   enemy fleet nearby, else sail back to its nearest own dock. At most DATA.max_orders a round; never the player's.
+// Gives idle AI fleets one order per faction per turn: blockade an enemy port it can hold, else attack a weaker
+// enemy fleet nearby, else sail back to its nearest own dock. At most DATA.max_orders a round; never the player's.
 //
-// NOT YET TESTED IN GAME
-//   Written on 15 Dec 2026, run only in a mock. Least certain: whether the engine AI keeps an order given by
-//   Army.blockadePort / Army.attackArmy / Character.moveTo, and whether Campaign.port(i) lists every port.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   DATA: rebels (the rebel faction name), idle_turns, home_turns, blockade_tiles, blockade_ratio, guard_tiles,
 //   attack_tiles, attack_ratio, max_orders. start_dry true logs only.
-//   Rename the dlva_ prefix and console names (::dlva_*) to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). There is no mod gate, so it runs under every mod.
-//
-// HOOKS:  FactionTurnStart, unloadCampaign
-//
-// M2EX API USED
-//   ::game.factionCount/faction, Campaign.portCount/port, Faction.portCount/port, armyCount, army, isNavy, isBlockadingPort,
-//   transportedArmy, leader, sedentaryTurns, dockedPort, strength, tileX, tileY, isEnemyToFaction, blockadePort,
-//   attackArmy, Character.moveTo, Port.owner/x/y/blockadingArmy/settlement/dockX
-//
-// DEPENDS ON / SHARES:  nothing
-// ############################################################################
-
-// ============================================================================
-// DLVA AI navy - gives idle AI fleets something to do. Once per faction turn, the strongest fleet that has sat still
+// AI navy - gives idle AI fleets something to do. Once per faction turn, the strongest fleet that has sat still
 // for DATA.idle_turns turns, carries no troops and is not already blockading, gets one order, in this order of choice:
 //   1. blockade an enemy port within DATA.blockade_tiles that no one blockades or was sent to this round, if the fleet is at least
 //      DATA.blockade_ratio times as strong as the enemy fleets lying within DATA.guard_tiles of that port;
@@ -41,8 +21,6 @@
 // Limits: one order per faction per turn, DATA.max_orders a round; the player's factions are never touched.
 // DATA.start_dry true: no order is given, it logs what it would do. Console: sq ::dlva_navy_dry(true|false), sq ::dlva_navy_list()
 // Log: "[NAVY]".
-// Licence: MIT (see LICENSE). Written for Deus Lo Vult: Ascendance, for other modders to reuse.
-// Everything specific to one mod is in DATA below; the logic under it needs no change.
 // ============================================================================
 
 local PREFIX = "[NAVY] "

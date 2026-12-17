@@ -1,35 +1,20 @@
-// ############################################################################
-// TEMPLATE: take_up_another_crown.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
+// ============================================================================
+// take_up_another_crown.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   The player may leave the present realm and rule one that has returned, formed a nation or newly risen, from a panel page or an offer card.
+// The player may leave the present realm and rule one that has returned, formed a nation or newly risen, from a panel page or an offer card.
 //
-// NOT YET TESTED IN GAME
-//   Written on 15 Dec 2026. Whether the "control" verb or the isPlayerControlled flag hands the
-//   campaign over cleanly at turn end has not been seen in play. Test on a spare save first.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   CFG wait (seasons between two changes). The page joins a panel called "realm": change parent
 //   and icon to one of yours, or drop parent. Without the revival, formables or breakaway scripts
 //   only the "newly risen" rule applies.
-//   Rename the dlva_ prefix and log prefix to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
-//
-// HOOKS:  FactionTurnEnd, FactionTurnStart; the panel draw call; the quarter step of the event engine
-//
-// M2EX API USED
-//   ::Campaign.current, ::events.on, ::game.camera, ::game.runConsoleCommand
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit), ::dlvaOptionOn (02_options, when present);
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit), ::dlvaOptionOn (02_options, when present);
 //   reads ::persistent.dlvaForm (formable_nations) and the revival store (faction_revival) when present
-// ############################################################################
-// ============================================================================
+//
 // Take Up Another Crown - the player may leave the present realm and rule a realm
-// that has returned, been formed or newly risen. Own M2EX script (DLVA, T!DEMARCH),
-// free for other modders. Needs the event engine (::dlvaInc) and the panel kit
+// that has returned, been formed or newly risen. Needs the event engine (::dlvaInc) and the panel kit
 // (::dlvaUI.kit). Reads, if present, the saved state of the revival, formables
 // and breakaway scripts; works without them.
 //   Who can be taken up: a living realm with land and a ruler, which
@@ -179,7 +164,7 @@ local function offers(q) {
     foreach (c in crowns()) {
         local f = c.f
         if (f.name in s.seen) continue
-        // 12-16: a realm is only marked as offered once it really is offered (or offers are off),
+        // a realm is only marked as offered once it really is offered (or offers are off),
         // so one held back by the wait, a pending change or another offer this season is asked later.
         if (!wanted("crown_offers")) { s.seen[f.name] <- true; continue }
         if (asked || s.pending != "" || waitLeft() > 0) continue

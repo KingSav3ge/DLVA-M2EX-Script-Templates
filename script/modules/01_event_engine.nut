@@ -1,43 +1,22 @@
-// ############################################################################
-// TEMPLATE: 01_event_engine.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: core
+// ============================================================================
+// 01_event_engine.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Shared services for event modules: engine-clock quarters, once-per-save receipts, an accept/decline
-//   card queue (one player card at a time, AI answers at once), a chronicle, news routing and promises
-//   with due dates.
+// Shared services for event modules: engine-clock quarters, once-per-save receipts, an accept/decline
+// card queue (one player card at a time, AI answers at once), a chronicle, news routing and promises
+// with due dates.
 //
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   MOD folder gate, START year/season mapping (turn 0 = your start quarter), card picture names.
 //   Register handlers by type name (persistent state cannot hold functions).
-//   Data tables marked TEMPLATE-DATA were cut to two example entries; DLVA names in them are examples only.
-//   Rename the dlva_ prefix, log prefix, console names (::dlva_*) and ::persistent namespace to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
+// NEEDS
+//   ::dlvaInc, ::dlvaIncVolatile, ::persistent.dlvaInc
 //
-// HOOKS:  FactionTurnStart, campaignTick, turnChanged
+// Incidents core - shared services for the event modules
+// Loads before the others (its name sorts first).
 //
-// M2EX API USED
-//   .displayName, .eventCounter, .faction, .factionCount, .isOpen, .isPlayerControlled, .localFaction,
-//   .modName, .raiseEvent, .region, .regionCount, .season, .setStandingTowards, .settlement,
-//   .settlementCount, .showHistoricEvent, .standingTowards, .year, ::events.on, ::game.eventCounter,
-//   ::game.faction, ::game.factionCount, ::game.localFaction, ::game.modName, ::game.showHistoricEvent,
-//   ::persistent.dlvaInc, ::stratMap.region, ::stratMap.regionCount, c.season, c.year
-//
-// DEPENDS ON / SHARES:  ::dlvaInc, ::dlvaIncVolatile, ::persistent.dlvaInc
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA Incidents core - shared services for the donor-mechanics modules
-// (MECHANICS-FROM-DONORS.md). Loads before them (name sorts first).
-//
-//   Clock      quarter years from the turn counter (12-15): turn 0 = summer 1180, each
+//   Clock      quarter years from the turn counter : turn 0 = summer 1180, each
 //              turn adds 4 / turns-per-year (2 at 2 turns a year). Seasons 0 winter,
 //              1 spring, 2 summer, 3 autumn; ::dlvaInc.covers(s) says if this turn spans s.
 //   Receipts   ::dlvaInc.once(key) is true exactly once per save.
@@ -47,12 +26,12 @@
 //              default at the next quarter. AI owners answer at once through
 //              the handler's ai() function. Handlers are registered by type
 //              name, because persistent state cannot hold functions.
-//   Chronicle  mechanic 6: dated record of what occurred, what was promised and
+//   Chronicle  dated record of what occurred, what was promised and
 //              what was delivered; ::dlvaInc.chronicle(text, regionId).
-//   News       mechanic 5: ::dlvaInc.news(...) reaches the player when the
+//   News       ::dlvaInc.news(...) reaches the player when the
 //              player is a party, or the place borders the player's land.
 //              Everything else goes to the chronicle only.
-//   Promises   mechanic 10: debtor, creditor, term and fulfilment; keeping or
+//   Promises   debtor, creditor, term and fulfilment; keeping or
 //              breaking one moves the creditor's standing towards the debtor.
 //
 // Every module runs its quarterly step from ::dlvaInc.onQuarter(fn), called
@@ -65,9 +44,9 @@ local MOD = "YOUR_MOD_FOLDER"
 local CARD_PIC = "POINTS"                  // shared choice picture: counters POINTS_accepted / POINTS_declined
 local LAST_Q = 1699 * 4 + 3
 local START_YEAR = 1180                   // fallback only: the campaign's own startYear is read first
-local START_SEASON = 2                   // 0 winter, 1 spring, 2 summer, 3 autumn: the season of turn 0 (stock and DLVA: summer)
-local NEWS_PER_TURN = 2                  // 12-15: popups from ::dlvaInc.news each turn; the rest go to the chronicle
-local QUEUE_MAX = 3                      // 12-15: cards that may wait; older ones take their default
+local START_SEASON = 2                   // 0 winter, 1 spring, 2 summer, 3 autumn: the season of turn 0 (stock: summer)
+local NEWS_PER_TURN = 2                  // popups from ::dlvaInc.news each turn; the rest go to the chronicle
+local QUEUE_MAX = 3                      // cards that may wait; older ones take their default
 local function log(m) { try { println(P + m) } catch (e) {} }
 local function S(v) { try { return v == null ? "null" : v.tostring() } catch (e) { return "?" } }
 
@@ -94,8 +73,7 @@ local function root() {
 }
 
 local function campaign() { try { return ::Campaign.current() } catch (e) { return null } }
-// 12-15: the engine's year/season pair did not run forward (at 4 turns a year the season
-// read 0, 3, 1, 2), so the clock is built on the turn counter instead.
+// The clock is built on the turn counter, because the engine's season number does not always run forward.
 local function tpy() {
     try { local t = campaign().timescale; if (t > 0) { local n = (1.0 / t + 0.5).tointeger(); if (n >= 1 && n <= 12) return n } } catch (e) {}
     return 2
@@ -106,7 +84,7 @@ local function turnNo() {
     try { return campaign().turnNumber.tointeger() } catch (e) {}
     return -1
 }
-// Fix 16 Dec 2026: the start year is read from the campaign (descr_strat start_date) so the calendar is
+// the start year is read from the campaign (descr_strat start_date) so the calendar is
 // right for any mod; START_YEAR is only the fallback. The season stays START_SEASON, because the engine's
 // season numbering did not run forward reliably (see above).
 local function startQ() {
@@ -232,7 +210,7 @@ local function show(pic, title, body, choice, x, y, ids) {
             local r = region(regionId)
             try { x = r.settlementX; y = r.settlementY } catch (e) {}
         }
-        // 12-15: a neighbour's own news stays in the chronicle (it was most of the popups),
+        // a neighbour's own news stays in the chronicle (it was most of the popups),
         // and no more than NEWS_PER_TURN notices show in one turn.
         if (!reach) return
         local rt = root(), q = quarter()
@@ -310,7 +288,7 @@ local function pumpCards(newQuarter) {
         local h = c.type in ::dlvaInc.handlers ? ::dlvaInc.handlers[c.type] : null
         if (h != null) try { h.decline(c.data) } catch (e) { log(c.type + " expiry failed: " + e) }
     }
-    // 12-15: no more than QUEUE_MAX cards wait; the oldest take their default.
+    // no more than QUEUE_MAX cards wait; the oldest take their default.
     while (r.queue.len() > QUEUE_MAX) {
         local c = r.queue.remove(0)
         local h = c.type in ::dlvaInc.handlers ? ::dlvaInc.handlers[c.type] : null
@@ -340,7 +318,7 @@ local function quarterly() {
     pumpCards(true)
 }
 
-// Fix 16 Dec 2026: region handles die when the world is torn down; reloading a save of the same
+// region handles die when the world is torn down; reloading a save of the same
 // turn kept the dead ones (same quarter), so every region lookup read null until the next turn.
 local function dropCache(...) { CACHE.q = -2; CACHE.regions = null; CACHE.byName = null }
 ::events.on("unloadCampaign", dropCache)

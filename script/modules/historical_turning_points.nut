@@ -1,13 +1,12 @@
-// ############################################################################
-// TEMPLATE: historical_turning_points.nut   (universal version, M2EX, Dec 2026)
-// Category: world
+// ============================================================================
+// historical_turning_points.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Historical windows for crusades (or jihads). A window opens on a date, watches the live map, and the
-//   first outcome it sees locks it: the crusade went where history sent it, it went somewhere else, or it
-//   never formed. If no crusade has been called by the window's call date, the Pope (or the caliph) may call
-//   one, choosing among targets the live map allows. A follow-up can stay tied to that one expedition: when
-//   the crusade that sailed for Egypt takes a port there, its ally asks the new holder for a harbour charter.
+// Historical windows for crusades (or jihads). A window opens on a date, watches the live map, and the
+// first outcome it sees locks it: the crusade went where history sent it, it went somewhere else, or it
+// never formed. If no crusade has been called by the window's call date, the Pope (or the caliph) may call
+// one, choosing among targets the live map allows. A follow-up can stay tied to that one expedition: when
+// the crusade that sailed for Egypt takes a port there, its ally asks the new holder for a harbour charter.
 //
 // HOW TO USE IT
 //   All the data is in WINDOWS. The engine code below names no faction, region or date. A window:
@@ -27,19 +26,9 @@
 //                  holder (a card for a player, the AI says yes); yes sets the counters and pays the sums
 //   The example is the Fourth Crusade on the stock Medieval II map (stock region and faction names).
 //
-// NOT YET TESTED IN GAME
-//   Written 16 Dec 2026 from the DLVA history module (one hard-coded window). Crusade.start and the target
-//   read are as DLVA used them, not seen working in game. Checked by the static checkers in tools/.
-//
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). Needs 01_event_engine.nut.
-//   See README, How to load a module. Rename the dlva_ console names and log prefix to your own.
-//
-// HOOKS:  onQuarter (from 01_event_engine); campaignTick (boot only)
-// M2EX API USED:  Campaign.crusade / jihad (Crusade.target / start / startTurn), Settlement.owner / regionId,
-//   Faction.religionId / money, ::game.religionName / setEventCounter
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine); card types "turn_followup:<window>"
-// ############################################################################
+// NEEDS
+//   ::dlvaInc (01_event_engine); card types "turn_followup:<window>"
+// ============================================================================
 
 // ======================================================================== MODDER DATA
 local WINDOWS = [

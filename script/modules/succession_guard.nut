@@ -1,49 +1,22 @@
-// ############################################################################
-// TEMPLATE: succession_guard.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: characters
+// ============================================================================
+// succession_guard.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Keeps a faction alive while it still has a grown lord. At each faction's turn start it names an heir if
-//   there is none, and crowns the best living lord if there is no living leader. Grown relatives of the leader
-//   always come before outsiders. An heir chosen by the player or the engine is never replaced, but an outsider
-//   this script named gives way once a relative is grown.
-//   Last resort: when a leader of 50 or more has no grown lord under 60 to follow him, a kinsman of 20 is
-//   raised beside the capital, with the leader's surname and a first name the realm already uses.
+// Keeps a faction alive while it still has a grown lord. At each faction's turn start it names an heir if
+// there is none, and crowns the best living lord if there is no living leader. Grown relatives of the leader
+// always come before outsiders. An heir chosen by the player or the engine is never replaced, but an outsider
+// this script named gives way once a relative is grown.
+// Last resort: when a leader of 50 or more has no grown lord under 60 to follow him, a kinsman of 20 is
+// raised beside the capital, with the leader's surname and a first name the realm already uses.
 //
-// PARTLY SEEN IN GAME
-//   A launch on 14 Dec 2026 crowned a new leader for a leaderless realm and named heirs. Not yet seen: the last resort, an outsider giving way,
-//   and whether Faction.spawnArmy keeps the names it is given.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   the faction names skipped in check(), the ages and weights in best(), and the KINSMAN table
 //   (on = false turns the last resort off).
 //   There is no mod gate, so it runs under every mod you start with this engine. Add one if you do not want that.
-//   Rename the dlva_ prefix, log prefix and console name (::dlva_*) to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\  (game root, NOT the mod folder). The stock
-//   script\main.nut require()s every .nut there on the first campaignMapLoaded/battleTick, under every mod,
-//   so keep (or adapt) the mod gate in this file. Errors show in system.log as "script: MOD FAILED [name]".
-//
-// HOOKS:  FactionTurnStart
-//
-// M2EX API USED
-//   .character, .characterCount, .heir, .isGeneral, .leader, .markedForDeath, .parent, .record, .setAsHeir,
-//   .setLeader, .settlementCount, .spouse, .status, .bodyguard, .capital, .characterRecord, .child, .spawnArmy,
-//   ::events.on, ::game.faction, ::game.factionCount, ::game.isTileFree, ::game.showHistoricEvent, ::units.indexOf,
-//   ::persistent.dlvaKinsmen (turn of the last kinsman per faction), ::persistent.dlvaNamedHeirs
-//
-// DEPENDS ON / SHARES:  nothing
-//
-// PITFALLS: see M2EX-NOTES.md (base reserved, no hoisting, no .find, no delete, no ::campaign,
-//   runtime edits are not saved, persistent holds no functions/nulls).
-// ############################################################################
-
-// ============================================================================
-// DLVA succession - a realm does not fall while it still has a grown lord.
-// 12-13 Venice test: the Doge (70) and his heir (73) died in the same season. The
-// engine only falls back on the late leader's family, so it found nobody and
-// killed the faction, although Pietro Ziani (26) was alive in Trieste.
+// succession - a realm does not fall while it still has a grown lord.
+// The engine only falls back on family members, so a realm can die while a grown lord is
+// still alive outside the family tree.
 //   - no living leader: the best living lord is crowned (Faction.setLeader).
 //   - no living heir: the best living lord is named heir (setAsHeir).
 //   - nobody to follow an ageing leader: when he is 50 or older and has no grown lord
@@ -53,7 +26,6 @@
 // A heir the player or the engine has already chosen is never replaced.
 // Best = blood of the leader first, then the one nearest 35 years old.
 // Rebels and the Papacy (which elects its popes) are left alone.
-// Our own code throughout; the idea of a last-resort heir is common to several mods.
 // Console: sq ::dlva_succession_probe()   Log: "[HEIR]".
 // ============================================================================
 

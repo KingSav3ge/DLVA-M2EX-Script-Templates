@@ -1,32 +1,19 @@
-// ############################################################################
-// TEMPLATE: holy_cities.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: faith
+// ============================================================================
+// holy_cities.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   When a city some faith holds holy changes hands: piety for a faithful taker,
-//   unrest when the faithful lose it, and a call to the player to win it back.
+// When a city some faith holds holy changes hands: piety for a faithful taker,
+// unrest when the faithful lose it, and a call to the player to win it back.
 //
-// NOT YET TESTED IN GAME
-//   Written on 15 Dec 2026.
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   CFG. It listens to a faiths script that exposes ::dlvaFaithsApi.onHolyCity(fn);
 //   swap in your own holy-city watcher if you have none.
-//   Rename the dlva_ prefix and log prefix to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaFaithsApi (faiths), ::dlvaFavour (court_favour, optional)
 //
-// HOOKS:  ::dlvaFaithsApi.onHolyCity, FactionTurnStart, the quarter step of the event engine
-//
-// M2EX API USED
-//   ::game.religionName, Settlement.turmoil, CharacterRecord.piety
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaFaithsApi (faiths), ::dlvaFavour (court_favour, optional)
-// ############################################################################
-// ============================================================================
 // Holy Cities - what happens when a city some faith holds holy changes hands.
-// Own M2EX script (DLVA, T!DEMARCH), free for other modders. Needs the event
+// Needs the event
 // engine (::dlvaInc) and the faiths script's shared view (::dlvaFaithsApi.onHolyCity).
 //   Taken by a realm of a faith that holds it holy: that realm's ruler gains piety.
 //   Lost by such a realm to one of another faith: the town falls into unrest, and if

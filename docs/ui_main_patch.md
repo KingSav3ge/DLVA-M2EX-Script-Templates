@@ -1,7 +1,7 @@
-# ui/main.nut changes DLVA made to the stock M2EX file
+# Changes to the stock ui/main.nut
 
-DLVA keeps the stock `script/ui/main.nut` and changes three things. The stock file is M2EX's own, so
-this is a patch description, not a copy.
+I keep the stock `script/ui/main.nut` and change three things. The file is M2EX's own, so these are the changes
+rather than a copy. The panel kit only needs number 2.
 
 1. Require Labels Redone (third-party, not included) and let it replace the native labels:
    ```

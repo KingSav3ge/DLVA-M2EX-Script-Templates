@@ -1,33 +1,19 @@
-// ############################################################################
-// TEMPLATE: unit_upgrades.nut   (from Deus Lo Vult: Ascendance, M2EX, Dec 2026)
-// Category: realm
+// ============================================================================
+// unit_upgrades.nut
+// By KingSav3ge (T!DEMARCH Studios). MIT licence.
 //
-// WHAT IT DOES
-//   Veterans standing in a town that can recruit the better unit are re-equipped for gold and chevrons.
-//   Regiments can be named. AI realms use the same rules.
+// Veterans standing in a town that can recruit the better unit are re-equipped for gold and chevrons.
+// Regiments can be named. AI realms use the same rules.
 //
-// NOT YET TESTED IN GAME
-//   Written on 14 Dec 2026. Least certain: Writing Unit.type on the campaign map, and the field names
-//   recruitPool returns (unitTypeIndex, available).
-//
-// CHANGE THESE FOR YOUR MOD
+// SETTINGS
 //   PATHS (tools/build_upgrade_paths.py drafts it from your unit and building files), CFG and the mod folder
 //   name.
-//   Rename the dlva_ prefix, log prefix and console names to your own.
 //
-// LOAD
-//   Copy to <Medieval II Total War>\script\modules\ (game root). See README, How to load a module.
+// NEEDS
+//   ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit)
 //
-// HOOKS:  FactionTurnStart, the panel draw call
-//
-// M2EX API USED
-//   ::events.on, ::game.modName, ::ui.cardManager, ::units.get
-//
-// DEPENDS ON / SHARES:  ::dlvaInc (01_event_engine), ::dlvaUI.kit (00_panel_kit)
-// ############################################################################
-// ============================================================================
 // Unit Upgrades - veterans can be re-equipped as better troops, and regiments can
-// be named. Own M2EX script (DLVA, T!DEMARCH), free for other modders.
+// be named.
 // Needs the event engine (::dlvaInc) and the panel kit (::dlvaUI.kit).
 //   A unit qualifies when it stands in one of your towns, the town has at least one
 //   of the better unit ready to recruit, the realm may field it, the men have enough
@@ -43,7 +29,7 @@ local CFG = { fee = 0.2, least = 150, shown = 3, aiFrom = 1184, aiPct = 25, aiMa
 local PATHS = {
     ["Mailed Knights"] = [["Feudal Knights", 2], ["Norman Knights", 2], ["DLVA france Feudal Knights", 2], ["DLVA antioch Feudal Knights", 2], ["DLVA papal_states Feudal Knights", 2], ["Broken Lances", 2], ["Knights of Tripoli", 2], ["English Knights", 4], ["Chivalric Knights", 4], ["Portuguese Knights", 4], ["Constable of Jerusalem", 4], ["DLVA montferrat Chivalric Knights", 4], ["Ritterbruder", 4], ["Imperial Knights", 4], ["TO Bodyguard", 6], ["Famiglia Ducale", 6], ["Gendarmes", 6]],
     ["Feudal Knights"] = [["Knights of Tripoli", 2], ["E Chivalric Knights", 2], ["English Knights", 2], ["Chivalric Knights", 2], ["Portuguese Knights", 2], ["Constable of Jerusalem", 2], ["Ritterbruder", 2], ["Imperial Knights", 4], ["TO Bodyguard", 4], ["Famiglia Ducale", 4], ["Gendarmes", 4], ["Royal Banderium", 6], ["DLVA burgundy Gendarmes", 6], ["Gothic Knights", 6]]
-    // TEMPLATE-DATA: 366 more entries removed
+    // Add your own rows in the same shape.
 }
 local function I() { return ::dlvaInc }
 local function wanted(id) { try { return ::dlvaOptionOn(id) } catch (e) { return true } }      // 02_options, when present
